@@ -1,0 +1,119 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes2D
+INCLUDE "examples/libs/slices
+
+to extrude :dist [ :config { } ]
+; HELP: straight, select x-section
+; USAGE:
+; extrude :dist [ :config ]
+; :dist in T direction, T@ center
+; :config - optional DICT for slice
+;   type - one of: plane, rotate
+;   size - across slice, default 3
+;   reps - rays per 360, default 18
+; NOTES:
+; experimental, uses diff x-sections/slices
+;   <h>rotateslice</h> or <h>planeslice</h>
+; EXAMPLES:
+;   extrude 10
+;   extrude 10 { type "rotate" }
+;   extrude 10
+
+make :sliceType :config.GET "type" "rotate"
+make :sliceSize :config.GET "size" 3
+make :sliceReps :config.GET "reps" 18
+
+troff
+bk 1
+repeat :dist
+[
+  FD 1
+	pushturtle
+	tron
+	; draw cross section
+  if :sliceType = "plane"
+  [
+    planeslice :sliceSize
+  ]
+  if :sliceType = "rotate"
+  [
+    rotateslice :sliceSize :sliceReps
+  ]
+	troff
+	popturtle
+]
+end
+
+
+to extrudeArc :sweep :deg
+; HELP:
+; USAGE:
+; <a>extrudeArc</a> :sweep :deg
+; :sweep
+; :deg
+; extrude along arc with radius :sweep,
+; arc forward :deg in T direction
+; T@ center of slice
+; slice <h>rotateslice</h> :radius
+
+make :circum :pi * 2 * :sweep
+make :arclen :deg / 360 * :circum
+make :nSteps ROUND :arclen
+make :stepTheta :deg / :nSteps
+
+troff
+bk 1
+repeat :nSteps
+[
+  fd 1
+  PUSHTURTLE
+  TRON
+  make :axes _axisSnap HEADING
+  if :axes.MEMBER? .north
+  [
+    setorient .north
+    planeslice 3
+  ]
+  if :axes.MEMBER? .east
+  [
+    setorient .east
+    tc .red
+    planeslice 3
+  ]
+
+  POPTURTLE
+  rt :stepTheta
+]
+end
+
+to pipePolyRings :dist :radius :nSides
+; HELP:
+; USAGE:
+; pipePolyRings :dist :radius :nSides
+; extrude :dist in T direction
+; slice polyr :radius :nSides
+; RHR - T@ center of pipe
+
+; even with resolution of 0.1
+; the block placement (@45°) still has gaps, why??
+make :step  1
+make :reps :dist / :step
+; PR :step
+; PR :reps
+
+troff
+bk :step
+REPEAT :reps
+[
+  fd :step
+  PUSHTURTLE
+  pdn 90
+  tron
+  polyr :radius :nSides false
+  troff
+  POPTURTLE
+]
+end

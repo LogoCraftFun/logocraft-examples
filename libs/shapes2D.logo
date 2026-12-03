@@ -1,0 +1,210 @@
+; LogoCraft Library - Basic Shapes
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+
+; 2D shape primitives
+
+TO stripC :dist
+; HELP: centered strip perpendicular to turtle
+; USAGE:
+; <a>stripC :dist</a>
+; :dist - total width of the strip
+; NOTES:
+;   turtle starts and ends at center; draws :dist/2 to each side
+
+PUSHT
+RT 90
+FD :dist / 2
+POPT
+LT 90
+FD :dist / 2
+END
+
+
+TO stripR :dist
+; HELP: perpendicular strip to right of turtle
+; USAGE:
+; <a>stripR :dist</a>
+; :dist - width of the strip
+; NOTES:
+;   turtle starts at left edge; ends at right edge
+
+RT 90
+FD :dist
+END
+
+
+TO stripL :dist
+; HELP: perpendicular strip to left of turtle
+; USAGE:
+; <a>stripL :dist</a>
+; :dist - width of the strip
+; NOTES:
+;   turtle starts at right edge; ends at left edge
+
+LT 90
+FD :dist
+END
+
+
+TO poly :len :nSides
+; HELP: draw a regular polygon from a vertex
+; USAGE:
+; poly :len :nSides
+; :len    - length of each side
+; :nSides - number of sides
+;   (3=triangle, 4=square, 6=hexagon, ...)
+; NOTES:
+;   turtle at vertex facing along the first edge, to right
+; EXAMPLES:
+;   poly 5 8
+
+REPEAT :nSides
+[
+  FD :len
+  RT 360 / :nSides
+]
+END
+
+
+TO polyR :radius :nSides [ :doFill false ]
+; HELP: draw a regular polygon from its center
+; USAGE:
+; <a>polyR :radius :nSides [ :doFill ]</a>
+; :radius  - distance from center to each vertex
+; :nSides  - number of sides
+; :doFill  - flood-fill the interior using FILL2D
+;   optional, default false
+; NOTES:
+;   turtle starts and ends at center, facing forward in the drawing plane
+
+make :theta 360 / :nSides
+make :h :radius * COS :theta / 2
+make :b :radius * SIN :theta / 2
+
+PUSHTURTLE
+SLIDE.BK :h
+LT 90
+FD :b
+REPEAT :nSides - 1
+[
+  RT :theta
+  FD 2 * :b
+]
+RT :theta
+FD :b
+POPTURTLE
+
+IF :doFill = "true"
+[
+  PUSHTURTLE
+  PINGSTOP .current
+  PUP 90
+  FILL2D
+  POPTURTLE
+]
+END
+
+
+TO FD.FILL :dist :ptRefName
+; HELP: step forward drawing to a reference point at each block
+; USAGE:
+; <a>FD.FILL :dist :ptRefName</a>
+; :dist      - distance to travel (can be fractional)
+; :ptRefName - named marker to draw toward at each step
+; NOTES:
+; used internally by polyRFill to fill polygon faces toward a center point
+
+make :remaining :dist
+WHILE :remaining > 1
+[
+  FD 1
+  PUSHTURTLE
+  DRAW2 :ptRefName
+  POPTURTLE
+  make :remaining :remaining - 1
+]
+FD :remaining
+PUSHTURTLE
+DRAW2 :ptRefName
+POPTURTLE
+END
+
+
+TO polyRFill :radius :nSides :ptRefName
+; HELP: fill polygon radiating from a center marker
+; USAGE:
+; <a>polyRFill :radius :nSides :ptRefName</a>
+; :radius     - distance from center to each vertex
+; :nSides     - number of sides
+; :ptRefName  - named marker at the polygon center
+;   can use MARKTURTLE or SurveyMarker
+; NOTES:
+; each edge fills inward toward :ptRefName using FD.FILL
+; turtle starts and ends at center
+; makes a cone, if ref not in poly plane
+
+make :theta 360 / :nSides
+make :h :radius * COS :theta / 2
+make :b :radius * SIN :theta / 2
+make :edge 2 * :b
+
+PUSHTURTLE
+SLIDE.BK :h
+LT 90
+FD.FILL :b :ptRefName
+REPEAT :nSides - 1
+[
+  RT :theta
+  FD.FILL :edge :ptRefName
+]
+RT :theta
+FD.FILL :b :ptRefName
+POPTURTLE
+END
+
+
+TO arc :radius :deg
+; HELP: draw a circular arc curving to the right
+; USAGE:
+;   arc :radius :deg
+; :radius - radius of the arc
+; :deg    - number of degrees of arc to draw
+; NOTES:
+;   approximates the arc as :deg steps of 1 degree each
+;   turtle starts at one end of the arc, facing tangentially
+
+make :chord :radius * 0.0175
+REPEAT :deg
+[
+  FD :chord
+  RT 1
+]
+END
+
+
+TO sheet :width :dist
+; HELP: draw a single flat block layer (rectangle)
+; USAGE:
+;   sheet :width :dist
+; :width - number of blocks wide (extends to the left of turtle)
+; :dist  - length in turtle forward direction
+; NOTES:
+;   Right Hand Rule: turtle starts at near right corner, facing forward
+;   fills 0.5-block steps using PUSHTURTLE/POPTURTLE to avoid gaps
+
+LT 90
+make :endVal :width - 1
+make :length :dist - 1
+FOR :incr LIST 0 :endVal 1
+[
+  PUSHTURTLE
+  TROFF
+  FD :incr
+  TRON
+  RT 90
+  FD :length
+  POPTURTLE
+]
+END

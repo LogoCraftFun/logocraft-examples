@@ -1,0 +1,9 @@
+; chemistry
+INCLUDE "examples/educational/chemistry
+
+TO main
+
+chemistryHints
+actionbar "completed chemistry setup"
+
+END

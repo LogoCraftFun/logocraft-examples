@@ -1,0 +1,280 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/collisions
+
+; try out SimpleBall collisions with other Balls
+
+TO billiardsHints
+; HELP: billiards hints
+; SETUP:
+; be sure to build table first <h>tableHints</h>
+;   will need its markers: "cue" and "rack"
+; setup events handling (once)
+;   <h>setupBilliards</h>
+; STEPS:
+; to start game, <h>setupRack</h> for named balls
+; then cycle thru
+;   <h>lineup</h>
+;   RT/LT 1.5 etc - tweak Ts aim point
+;   <h>shootCue</h>
+; clean up balls or re-rack
+;   <h>clearRack</h>
+; when done, clean up events (last)
+;   <h>cleanupBilliards</h>
+
+PRINT "hint: <h>billiardsHints</h>"
+END
+
+TO setupBilliards
+; HELP: register for events
+;
+; USAGE:
+; <a>setupBilliards</a>
+;
+; NOTES:
+; called from main in book/quill in engine
+
+PRINT "setup handlers for billiards collisions"
+ONEVENT "ENTITY.SIMPLEBALL.COLLISION" "_HANDLE_2DBALL_COLLISION" true
+ONEVENT "ENTITY.SIMPLEBALL.AT_REST" "_HANDLE_BALL_REST" true
+
+actionbar "billiards events ready!"
+
+END
+
+TO cleanupBilliards
+; HELP: de-register events
+;
+; USAGE:
+; <a>cleanupBilliards</a>
+
+; be sure to remove handlers registered with other engines
+; else unpredicable behaviour
+EVENTREMOVE "ENTITY.SIMPLEBALL.COLLISION"
+EVENTREMOVE "ENTITY.SIMPLEBALL.AT_REST"
+
+END
+
+TO lineup :targetBall
+; HELP: aim T as cue for shot
+; USAGE:
+; lineup :targetBall
+; :targetBall - name of ball to aim toward
+; RETURNS:
+; prints { dist , moa } as guides for shot
+; :moa is approx "apparent" degrees, at cue location
+;   from center of targetBall to edge
+; EXAMPLES:
+;   lineup "ball3
+
+
+MOVE2 MOBPOS "cue"
+MAKE :path VEC_TO MOBPOS :targetBall
+PRINT .debug WORD "v2target: " :path
+MAKE :angle :path.HEADING
+PRINT .debug WORD "heading: " :angle
+MAKE :pitch :path.PITCH
+PRINT .debug WORD "pitch: " :pitch
+
+SETHEADING :angle
+PITCHUP :pitch
+
+make :dist :path.LENGTH
+make :moa ASIN 0.5 / :dist
+print { dist ROUND :dist , moa ( FORMAT "%1.1f" [ :moa ] ) }
+
+slide.y 0.5
+show
+END
+
+TO shootCue :vzero
+; HELP: shoot cue from T heading
+;
+; USAGE:
+; shootCue :vzero
+;   :vzero initial velocity (0.7 - 2.8)
+;
+; EXAMPLES:
+;   shootCue 1.9
+
+MAKE :launch_vel VEC_FROM_HEADING :vzero
+MOBSETVELOCITY "cue" :launch_vel
+
+END
+
+
+TO _HANDLE_BALL_REST :data
+; HELP: AT_REST handler
+; see <h>world particlenames</h>
+
+PRINT .debug WORD "at rest: " :data.GET "entity"
+
+SPAWNPARTICLE { "type" "small_flame" ,
+  "pos" POS_TRANSLATE ( :data.GET "position" ) VEC 0 1 0 ,
+  "count" 8 ,
+  "spread" VEC 0.0 0.1 0.0 ,
+  "speed" 0.1 }
+
+END
+
+TO _HANDLE_2DBALL_COLLISION :data
+; HELP: 2D handler, pool table
+; see <h>world sound</h>
+; defer to Java physics surface handling
+
+MAKE :type GET :data "type"
+
+if :type = "wall"
+[
+PLAYSOUND "block.note_block.bell" { "volume" 4 }
+]
+
+; yes, do we get ball to ball hits!
+if :type = "entity"
+[
+  PLAYSOUND "block.bone_block.break" { "volume" 4 }
+]
+
+END
+
+TO _HANDLE_3DBALL_COLLISION :data
+; HELP: 3D handler, in racquetball court
+; see <h>world sound</h>
+; original bounce calc via Logo
+
+PRINT .debug :data
+
+MAKE :mob GET :data "entity"
+MAKE :hitVel GET :data "velocity"
+MAKE :type GET :data "type"
+
+if :type = "wall"
+[
+MAKE :surfNormal GET :data "normal"
+MAKE :bounce BOUNCE_CALC :hitVel :surfNormal
+PRINT .debug WORD "bounce0: " :bounce
+
+PLAYSOUND "block.note_block.bell" { "volume" 4 }
+
+PRINT .debug WORD "wall: " :bounce
+
+MOBSETVELOCITY :mob :bounce
+]
+
+; yes, do we get ball to ball hits!
+if :type = "entity"
+[
+  PRINT .debug "entity: "
+  PLAYSOUND "block.bone_block.break" { "volume" 4 }
+]
+
+if :type = "ground"
+[
+  MAKE :surfNormal GET :data "normal"
+  make :bounce BOUNCE_CALC :hitVel :surfNormal
+
+  PRINT .debug "ground"
+  PLAYSOUND "block.note_block.bell" { "volume" 4 }
+  MOBSETVELOCITY :mob :bounce
+]
+
+if :type = "ceiling"
+[
+MAKE :surfNormal GET :data "normal"
+make :bounce BOUNCE_CALC :hitVel :surfNormal
+
+PRINT .debug "ceiling"
+PLAYSOUND "block.note_block.bell" { "volume" 4 }
+MOBSETVELOCITY :mob :bounce
+
+]
+
+END
+
+
+TO _placeBall :ballName
+; HELP: helper to place a named ball
+; USAGE:
+; _placeBall :ballName
+
+MAKE :launch_vel VEC 0 0 0
+make :launch_pos POS_AT
+
+; gravity is off, so the balls never touch the ground: drag (not friction) slows them
+make :surfaces {
+"minecraft:green_wool"      { friction 0.04 , bounce VEC 1 1 1 } ,
+"minecraft:brown_wool"      { friction 0.3 , bounce VEC 0.2 0.2 0.2 } ,
+  "default"              { bounce VEC 0.5 0.5 0.5 }
+}
+
+make :physics  { mass 0.175 , drag 0.03 }
+make :options { velocity :launch_vel , physics :physics , restitution 0.95 , gravity true , showname true , surfaces :surfaces }
+
+if MEMBER? MOBLIST :ballName
+[
+  MOBREMOVE :ballName
+]
+MOBSPAWN "SIMPLEBALL" :ballName :launch_pos :options
+
+END
+
+TO clearRack
+; HELP: clear all balls
+;
+; USAGE:
+; <a>clearRack</a>
+;
+; NOTES:
+; if needed <a>/kill @e[type=logocraft:simple_ball]</a>
+
+MOBREMOVE "ball1"
+MOBREMOVE "ball2"
+MOBREMOVE "ball3"
+MOBREMOVE "ball4"
+MOBREMOVE "ball5"
+MOBREMOVE "ball6"
+MOBREMOVE "cue"
+
+END
+
+TO setupRack
+; HELP: re-rack 6 balls and cue
+;
+; USAGE:
+; <a>setupRack</a>
+;
+; NOTES:
+; refers to markers "cue" and "rack"
+
+HOME "rack"
+rt 180
+slide.y -1
+_placeBall "ball1"
+
+SLIDE.FD 1
+; row 2
+PUSHT
+SLIDE.R 0.6
+_placeBall "ball2"
+SLIDE.L 1.2
+_placeBall "ball3"
+
+POPT
+
+SLIDE.FD 1
+; row 3
+_placeBall "ball4"
+SLIDE.R 1.1
+_placeBall "ball5"
+SLIDE.L 2.2
+_placeBall "ball6"
+
+
+HOME "cue"
+slide.y -1
+_placeBall "cue"
+
+
+END

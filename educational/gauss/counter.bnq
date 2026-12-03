@@ -1,0 +1,8 @@
+; counter
+INCLUDE "examples/educational/gauss
+
+TO main
+
+setupCounter
+counterHints
+END

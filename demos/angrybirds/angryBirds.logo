@@ -1,0 +1,32 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+TO birdsHints
+; HELP: pig tossing hints
+; see <h>toss</h>
+
+PRINT "hint: <h>birdsHints</h>"
+END
+
+to toss :vzero
+; HELP: toss a pig!
+; USAGE:
+; <a>toss :vzero</a>
+; aim Turtle, pitch up, then toss with velocity
+; EXAMPLES:
+;   toss 1.8
+
+MAKE :launch VEC_FROM_HEADING :vzero
+
+MAKE :options { velocity :launch , noai false , gravity true }
+; MAKE :options { velocity :launch , noai true , gravity false }
+
+if MEMBER? MOBLIST "pig1"
+[
+  MOBREMOVE "pig1"
+]
+MOBSPAWN "pig" "pig1" :options
+
+
+END

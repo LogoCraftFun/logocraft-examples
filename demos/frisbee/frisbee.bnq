@@ -1,0 +1,9 @@
+; frisbee
+INCLUDE "examples/demos/frisbee
+
+TO main
+setupFrisbee
+frisbeeHints
+actionbar "completed frisbee setup"
+
+END

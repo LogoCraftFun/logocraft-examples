@@ -1,0 +1,19 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes2D
+
+to wipSlab
+home
+troff
+tb "stone_bricks
+slidey 5
+rt 90
+; fd 3
+tron
+drawmode .fill
+sheet 8 30
+; fd 12
+drawmode .default
+end

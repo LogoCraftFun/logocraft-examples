@@ -1,0 +1,10 @@
+; physics lab
+INCLUDE "examples/lab/physics
+
+TO main
+ftHints
+btHints
+mtHints
+mbHints
+actionbar "completed physics lab setup"
+END

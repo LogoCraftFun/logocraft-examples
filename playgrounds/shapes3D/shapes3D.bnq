@@ -1,0 +1,9 @@
+; shapes3D
+INCLUDE "examples/playgrounds/shapes3D
+
+TO main
+
+shape3DHints
+extrude3DHints
+
+END

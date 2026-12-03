@@ -1,0 +1,9 @@
+; traps
+INCLUDE "examples/advanced/traps
+
+TO main
+
+setupSentry
+trapsHints
+
+END

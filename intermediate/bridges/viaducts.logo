@@ -1,0 +1,77 @@
+; LogoCraft Library - Bridge Building helpers
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes3D
+
+TO viaductHints
+; HELP: construct viaduct
+; <h>demoViaduct</h> at engine
+; <h>viaduct</h> at turtle
+
+PRINT "hint: <h>viaductHints</h>"
+
+END
+
+TO _viaductcol :radius :width
+; HELP: one column, arch
+; USAGE:
+; viaductcol :radius :width
+; :radius of arch, between columns
+; :width of bridge
+; NOTES:
+; origin is top right, T orient up
+; makes one arch down, fills base to ground,
+; then one arch up to "deck"
+; leaves T at end, on right, orient up
+
+  RRT 90
+  arcband :radius 90 0 :width
+  RT 180
+  PUSHTURTLE
+  PDN 90
+  SLIDE.Y -1
+  DRAWMODE .fill
+  FD :width
+  POPTURTLE
+  DRAWMODE .default
+  arcband :radius 90 0 :width
+  RLT 90
+END
+
+TO viaduct :reps :span :width
+; HELP: series of arches
+; USAGE:
+; viaduct :reps :span :width
+; :reps - # of columns to ground
+; :span - dist between columns
+; :width - side to side
+; NOTES:
+; origin is top right, T orient up, FD direction
+; <h>_viaductcol</h> extends to ground
+; EXAMPLES:
+;   viaduct 6 16 4
+
+make :radius :span / 2
+REPEAT :reps
+[
+  _viaductcol :radius :width
+]
+END
+
+
+to demoViaduct
+; HELP:
+; USAGE: demoViaduct
+; setup offset from engine home
+; wrap viaduct 6 16 4
+
+home
+rt 180
+tb "stone_bricks
+; tune offset
+; slide.y 4
+; slide.z 6
+pushundo
+viaduct 4 16 5
+end

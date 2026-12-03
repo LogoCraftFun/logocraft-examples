@@ -1,0 +1,172 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes3D
+INCLUDE "examples/libs/extrude
+
+TO shape3DHints
+; HELP: playground for 3D
+; explore various approaches to draw
+; outlined shapes
+; <h>forwardDeep</h>
+; <h>pipePolyLong</h>
+; <h>conepoly</h>
+; <h>conicPoly</h>
+; <h>wedgeLine</h>
+; EXAMPLES:
+;   polyr 8 18
+;   conepoly 12 6 18 false
+;   conicpoly 20 15 6 18
+
+PRINT "try <h>shape3DHints</h>"
+END
+
+TO extrude3DHints
+; HELP: playground for 3D extrusion
+; explore various approaches to draw
+; extruded shapes
+; <h>extrude</h>
+; <h>extrudeArc</h>
+; <h>pipePolyRings</h>
+
+PRINT "try <h>extrude3DHints</h>"
+END
+
+
+
+to forwardDeep :dist :length
+; HELP:
+; USAGE:
+; forwardDeep :dist :length
+; :dist
+; :length
+
+repeat :dist
+[
+  FD 1
+  PUSHTURTLE
+  PDN 90
+  FD :length
+  POPTURTLE
+]
+
+end
+
+to pipePolyLong :dist :radius :nSides
+; HELP:
+; USAGE:
+; <a>pipePolyLong :dist :radius :nSides</a>
+; :dist
+; :radius
+; :nSides
+; path of polyr :radius :nSides
+; build shell by :dist length strips
+; parallel to T direction, along path
+; RHR - T@ center of pipe
+
+make :theta 360 / :nSides
+make :h :radius * COS :theta / 2
+make :b :radius * SIN :theta / 2
+
+; PRINT WORD "θ = " :theta
+; PRINT WORD "H = " :h
+; PRINT WORD "Edge = " 2 * :b
+
+PUSHTURTLE
+troff
+PUP 90
+FD :h
+RT 90
+BK 1
+tron
+; lt 90
+forwardDeep :b :dist
+; FD :b
+SLEEP 10
+repeat :nSides - 1
+[
+rt :theta
+make :side :b * 2
+; FD :side
+forwardDeep :side :dist
+SLEEP 10
+]
+rt :theta
+; FD :b
+forwardDeep :b :dist
+forwardDeep 1 :dist
+
+POPTURTLE
+END
+
+
+
+to fillPolyPoint :radius :nSides :markName
+; HELP: empty, in progress ?
+; USAGE:
+; fillPolyPoint :radius :nSides :markName
+
+
+END
+
+to conicPoly :tipH :topH :radius :nSides
+; HELP: truncated cone
+; USAGE:
+; <a>conicPoly :tipH :topH :radius :nSides</a>
+; :tipH - height at tip of cone
+; :topH - height to stop, from base
+; :radius - at base
+; :nSides - of base
+; extrude from base, in T direction
+; stop at topH, toward tipH
+; slice radius for <h>polyr</h> calculated linearly
+
+make :deltaR :radius / :tipH
+make :sliceR :radius
+troff
+bk 1
+REPEAT :topH
+[
+  fd 1
+  PUSHTURTLE
+  pdn 90
+  tron
+  polyr :sliceR :nSides false
+  troff
+  POPTURTLE
+  make :sliceR ( :sliceR - :deltaR )
+]
+END
+
+to wedgeLine :dist :depth :angleDown
+; HELP:
+; USAGE:
+; <a>wedgeLine :dist :depth :angleDown</a>
+; :depth - ingored, uses PING instead
+; :angleDown - PDN from horizontal
+troff
+bk 1
+tron
+; SDM .project
+; SPT .fill
+pingmax 20
+PINGSTOP .solid
+repeat :dist
+[
+	FD 1
+	pusht
+	rt 90
+	PDN :angleDown
+	fd PING
+	; FD :depth
+	popt
+	pusht
+	lt 90
+	PDN :angleDown
+  fd PING
+	; FD :depth
+	popt
+]
+; SDM .default
+END

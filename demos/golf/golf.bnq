@@ -1,0 +1,10 @@
+; golf
+INCLUDE "examples/demos/golf
+
+TO main
+  setupDemoGolf
+  hints
+END
+TO hints
+  golfHints
+END

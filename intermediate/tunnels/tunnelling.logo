@@ -1,0 +1,108 @@
+; LogoCraft Library - Tunneling helpers
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/slices
+
+TO tunnelHints
+; HELP: carve a tunnel into hillside
+; <h>tunnel</h> :dist
+; <h>tunnelArc</h> :sweep :deg
+; NOTES:
+; place engine adjacent to a hill face
+; aim T toward
+; default cross-section is 3x3 square
+
+PRINT "hint: <h>tunnelHints</h>"
+
+END
+
+
+
+TO tunnel :dist [ :addCribbing false ]
+; HELP: carve straight tunnel
+; USAGE:
+; <a>tunnel :dist [ :addCribbing ]</a>
+; :addCribbing bool (optional) shore up ceiling?
+;   default false
+; NOTES:
+; turtle is aimed in direction
+; cuts with <h>simpleSlice</h>
+
+MAKE :count 0
+TB "air
+make :gap 8 ; dist between torches
+
+REPEAT :dist
+[
+FD 1
+PUSHTURTLE
+simpleSlice ( REPCOUNT % :gap = 0 ) :addCribbing
+POPTURTLE
+
+]
+END
+
+
+to tunnelArc :sweep :deg
+; HELP: carve curved tunnel
+; USAGE:
+; <a>tunnelArc :sweep :deg</a>
+; :sweep - overall radius of tunnel
+; :deg - forward dist along arc
+; arc forward in T direction
+; T@ center of slice
+
+make :circum :pi * 2 * :sweep
+make :arclen :deg / 360 * :circum
+make :nSteps ROUND :arclen
+make :stepTheta :deg / :nSteps
+make :gap 8 ; dist between torches
+
+troff
+bk 1
+tb "air
+repeat :nSteps
+[
+  fd 1
+  PUSHTURTLE
+  TRON
+  make :axes _axisSnap HEADING
+  if :axes.MEMBER? .north
+  [
+    setorient .north
+    simpleSlice ( REPCOUNT % :gap = 0 )
+  ]
+  if :axes.MEMBER? .east
+  [
+    setorient .east
+    simpleSlice ( REPCOUNT % :gap = 0 )
+  ]
+  POPTURTLE
+  rt :stepTheta
+]
+end
+
+to testArc :sweep :deg
+; HELP: demo arc
+; USAGE:
+; testArc :sweep :deg
+home
+lt 90
+slide.y 2
+slide.fd 1
+; pup 20
+tunnelArc :sweep :deg
+END
+
+to testTunnel :dist
+; HELP: demo straight
+; USAGE:
+; testTunnel :dist
+home
+lt 90
+slide.y 2
+slide.fd 1
+tunnel :dist
+
+END

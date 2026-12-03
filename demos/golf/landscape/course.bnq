@@ -1,0 +1,10 @@
+; course
+INCLUDE "examples/demos/golf
+
+TO main
+  hints
+END
+TO hints
+  landscapeHints
+  fairwayHints
+END

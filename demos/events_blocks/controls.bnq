@@ -1,0 +1,9 @@
+; controls
+INCLUDE "examples/demos/events_blocks
+
+TO main
+
+controlHints
+sensorHints
+
+END

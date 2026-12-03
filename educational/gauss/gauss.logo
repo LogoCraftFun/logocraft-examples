@@ -1,0 +1,225 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/collisions
+INCLUDE "examples/libs/debug
+
+; test out the Marble entity
+
+TO gaussHints
+; HELP: demo Gaussian histogram
+; SETUP:
+; place two engines: @gauss and @counter
+; load books gauss.bnq and counter.bnq into each
+; place marker "wallBase" at base corner
+; run <h>constructGalton</h> once, to build pyramid
+; two additional markers are located for sim
+; <h>setupGaussEvents</h> one time
+; <h>setupDrop</h> :topRef :slots
+; STEPS:
+; <h>dropStart</h> - toggle flag to start
+; <h>dropStop</h> - toggle flag to stop
+; <h>reportResult</h> - print histogram
+; or use control blocks: play & stop
+; which send events to sim
+; CLEANUP:
+; <h>cleanupGaussEvents</h> at end
+;
+; EXAMPLES:
+;   setupDrop "peak" 18
+;   dropStart 5
+;   dropStop
+;
+
+PRINT "hint: <h>gaussHints</h>"
+
+END
+
+TO setupGaussEvents
+; HELP: for marble/pin physics
+; USAGE:
+; <a>setupGaussEvents</a>
+
+ONEVENT "ENTITY.MARBLE.COLLISION" "_HANDLE_MARBLE_COLLISION" true
+ONEVENT "ENTITY.MARBLE.AT_REST" "_HANDLE_MARBLE_REST" true
+
+ONEVENT "GAUSS.DROP" "GAUSSDROP" true
+
+ONEVENT "PLAYER.DIGIT.GAUSS_START" "_handleControls" true
+ONEVENT "PLAYER.DIGIT.GAUSS_STOP" "_handleControls" true
+
+actionbar "completed gauss events setup"
+
+END
+
+TO cleanupGaussEvents
+; HELP: for marble/pin physics
+; USAGE:
+; <a>cleanupGaussEvents</a>
+
+EVENTREMOVE "ENTITY.MARBLE.COLLISION"
+EVENTREMOVE "ENTITY.MARBLE.AT_REST"
+EVENTREMOVE "GAUSS.DROP"
+EVENTREMOVE "PLAYER.DIGIT.GAUSS_START"
+EVENTREMOVE "PLAYER.DIGIT.GAUSS_STOP"
+
+FOREACH :mob MOBLIST
+[ MOBRM :mob ]
+
+actionbar "completed gauss events cleanup"
+
+END
+
+TO _SLOT_FROM_POS :hitPos
+; HELP: helper to calc slot hit
+
+make :basePos POS_AT "slotzero"
+make :baseZ INT :basePos.Z
+make :hitZ INT :hitPos.Z
+make :diffZ :hitZ - :baseZ
+make :slot :diffZ / 2
+OUTPUT ROUND :slot
+
+END
+
+TO GAUSSDROP :marbleName
+; HELP: event handler to drop marble
+; re-QUEUED when marble hits bottom and scored
+
+MAKE :launch_vel VEC 0 0 0
+make :launch_pos POS_AT "dropHere" ; turtle mark from setup
+
+make :options { velocity :launch_vel , gravity true , size 2 , jitter 0.1 }
+
+if MEMBER? MOBLIST :marbleName
+[
+  MOBREMOVE :marbleName
+]
+MOBSPAWN "MARBLE" :marbleName :launch_pos :options
+
+END
+
+
+TO _HANDLE_MARBLE_REST :data
+; HELP: increment the slot the marble stopped in
+MAKE :mob GET :data "entity"
+
+MAKE :pos GET :data "position"
+; MAKE :data DICT "slot" :pos.z
+; PRINT FORMAT "slot: %.2f" [ :pos.z ]
+; PRINT :out
+; PR FORMAT "slot: %.2f" :arg
+
+  MAKE :slot _SLOT_FROM_POS :pos
+  ; PRINT WORD "slot: " :slot
+  make :incrArray PROP "slotCounter"
+  make :count :incrArray.ITEM :slot
+  make :count :count + 1
+  make :updateArray :incrArray.IPUT :slot :count
+  PROPSET "slotCounter" :updateArray
+
+  make :countData { "slot" :slot , "count" :count }
+  EVENTQUEUE "GAUSS.ATREST" :countData
+
+  MOBREMOVE :mob
+  if PROP "keepDropping"
+  [
+    EVENTQUEUE "GAUSS.DROP" :mob
+  ]
+END
+
+TO _HANDLE_MARBLE_COLLISION :eventData
+; HELP: collision handler
+
+LOCAL :data
+make :data :eventData
+MAKE :mob GET :data "entity"
+MAKE :hitVel GET :data "velocity"
+MAKE :type GET :data "type"
+
+if NOT :data.HASKEY? "type"
+[
+  PR "hmmm, entity collision"
+  ; PR :data
+  STOP
+]
+
+if :type = "pin"
+[
+
+MAKE :surfNormal GET :data "normal"
+make :normZ :surfNormal.DZ
+make :absZ ABS :normZ
+make :restitution 0.4
+make :perfect_bounce BOUNCE_CALC :hitVel :surfNormal
+make :bounce VEC_SCALE :perfect_bounce :restitution
+MOBSETVELOCITY :mob :bounce
+
+PLAYSOUND "block.note_block.bell" { "volume" 4 }
+]
+else
+[
+  MOBSETVELOCITY :mob VEC 0 0 0
+  PLAYSOUND "block.chain.break" { "volume" 6 }
+]
+
+END
+
+TO dropStop
+; HELP: stop dropping marbles
+actionbar "Stopping marbles ..."
+PROPSET "keepDropping" false
+END
+
+TO dropStart :count
+; HELP: start dropping marbles
+actionbar "Starting marble drop!"
+PROPSET "keepDropping" true
+
+REPEAT :count
+[
+  make :name WORD "marble" REPCOUNT
+  EVENTQUEUE "GAUSS.DROP" :name
+]
+
+END
+
+TO handleControls :data
+; HELP support controls start/stop
+PRINT .debug CLIP :data
+
+if (:data.GET "char") = .play
+[
+  dropStart PROP "concurrentMarbleCount" 5
+]
+ELSE
+[
+  dropStop
+]
+
+END
+
+TO reportResult
+; HELP: print current histogram
+
+make :incrArray PROP "slotCounter"
+PRINT :incrArray
+END
+
+TO setupDrop :topRef :slots
+; HELP: initialize engine
+; USAGE:
+; setupDrop :topRef :slots
+
+HOME :topRef
+slide.x -1
+MARKTURTLE "dropHere"
+
+PROPSET "keepDropping" true
+make :slotArray LISTOF :slots 0
+PROPSET "slotCounter" :slotArray
+
+PROPSET "concurrentMarbleCount" 5
+
+END

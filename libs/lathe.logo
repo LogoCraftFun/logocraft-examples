@@ -1,0 +1,103 @@
+; LogoCraft Library - Advanced CAD Shapes
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+; Builds 3D shapes by sweeping a profile around a central axis — like a lathe.
+
+INCLUDE "examples/libs/shapes2D
+
+TO halfPoly :length :nSides
+; HELP: draw half of a regular polygon (used as a lathe profile)
+; USAGE:
+;   halfPoly :length :nSides
+; :length  - side length of the polygon
+; :nSides  - total number of sides of the full polygon (must be even)
+; NOTES:
+;   draws :nSides/2 edges; used internally by lathePoly
+
+FD :length / 2
+LT 360 / :nSides
+make :nReps :nSides / 2
+REPEAT :nReps - 1
+[
+  FD :length
+  LT 360 / :nSides
+]
+FD :length / 2
+END
+
+
+TO lathePoly :sweep :length :nSides
+; HELP: sweep a polygon profile around a vertical axis
+; USAGE:
+;   lathePoly :sweep :length :nSides
+; :sweep   - degrees between each swept copy (e.g. 10 = 36 copies for full circle)
+; :length  - side length of the cross-section polygon
+; :nSides  - number of sides on the cross-section polygon
+; NOTES:
+;   turtle defines the rotation axis; FD direction is perpendicular to the axis
+;   smaller :sweep values produce a smoother surface
+
+make :nReps 360 / :sweep
+REPEAT :nReps
+[
+  PUSHT
+  RT 90
+  halfPoly :length :nSides
+  POPT
+  RRT :sweep
+]
+END
+
+
+TO latheSphere :radius :inclDeg
+; HELP: sweep an arc profile to form a sphere
+; USAGE:
+;   latheSphere :radius :inclDeg
+; :radius   - radius of the sphere
+; :inclDeg  - degrees of arc swept per copy (smaller = smoother)
+; NOTES:
+;   turtle defines the rotation axis
+;   arc is swept in the LT direction from the axis
+
+make :circum 2 * :radius * :pi
+make :sweep 360 / :circum
+make :nReps 360 / :sweep
+
+SLIDE.BK :radius
+REPEAT :nReps + 1
+[
+  PUSHT
+  LT 90
+  arc :radius :inclDeg
+  POPT
+  RRT :sweep
+]
+END
+
+
+TO latheTest :sweep :length :nSides
+; HELP: demo lathePoly from home position
+; USAGE:
+;   latheTest :sweep :length :nSides
+; EXAMPLE:
+;   latheTest 10 4 6
+
+HOME
+SLIDE.Y 5
+PUP 90
+lathePoly :sweep :length :nSides
+END
+
+
+TO demoSphere :radius :inclDeg
+; HELP: demo latheSphere from home position
+; USAGE:
+;   demoSphere :radius :inclDeg
+; EXAMPLE:
+;   demoSphere 8 5
+
+HOME
+SLIDE.Y 5
+PUP 90
+latheSphere :radius :inclDeg
+END

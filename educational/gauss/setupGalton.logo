@@ -1,0 +1,149 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes2D
+
+
+TO galtonHints
+; HELP: setup Galton pyramid for Gauss demo
+;
+; currently designed for North/South orientation
+; place marker "wallBase" at South edge, in ground
+;
+; <h>constructGalton</h> does all steps
+;
+; also, sets up control blocks (play stop) interface
+;   when digit blocks are named, they send events
+;   on punch/use; thus only break with "shift-punch"
+
+PRINT "hint: <h>galtonHints</h>"
+end
+
+TO constructGalton
+; HELP: create vertical Galton field
+; USAGE:
+; <a>constructGalton</a>
+; walk thru steps
+
+_makeWall "wallBase" 19 35
+push
+; when naming a marker in code, needs a few ticks before using
+sleep 10
+_createRods "peak"
+push
+_createBase "wallBase" 8 34
+PUSH
+_placeControls "wallBase"
+
+END
+
+TO _makeWall :baseRef :h :d
+; HELP: create vert wall
+; USAGE:
+; <a>_makeWall</a> :baseRef :h :d
+; :baseRef is marker below South corner
+; plan for North/South alignment
+; code places 2nd marker at top drop point
+
+home :baseRef
+tb "glass
+drawmode .default
+tron
+
+rrt 90
+sheet :h :d
+
+home :baseRef
+slide.up 20
+slide.fd 17
+REFPLACE .marker "peak"
+END
+
+
+TO _createRods :topRef
+; HELP: create pin pyramid
+; USAGE:
+; <a>_createRods</a> :topRef
+; end_rods must be attached to vertical face
+
+HOME :topRef
+RT 90
+slide.x -1
+slide.y -3
+sdm .place
+TB "end_rod
+make :side 16
+repeat 16
+[
+PUSHT
+repeat :side
+[
+	tron
+	fd 0.4
+	troff
+	bk 0.4
+	slide.y -1
+	slide.z 1
+]
+; add cup
+slide.z -1
+tron
+fd 0.4
+troff
+bk 0.4
+
+
+POPT
+slide.y -1
+slide.z -1
+make :side :side - 1
+
+]
+drawmode .default
+END
+
+TO _createBase :baseRef :h :d
+; HELP: create base to catch marbles
+; USAGE:
+; <a>_createBase</a> :baseRef :h :d
+; :baseRef same marker
+
+home :baseRef
+TC .white
+TB "wool"
+slide.l 1
+slide.y :h
+pdn 90
+tron
+FD :h
+pup 90
+FD :d
+PUSHT
+slide.l 1
+REFPLACE .marker "slotzero"
+POPT
+pup 90
+FD :h
+
+END
+
+TO _placeControls :baseRef
+; HELP: place control blocks
+; USAGE:
+; <a>_placeControls</a> :baseRef
+; :baseRef same marker
+; play and stop blocks send events to sim
+
+home :baseRef
+slide.l 2
+
+TC .red
+REFPLACE .digit "GAUSS_STOP" { char .stop }
+slide.l 1
+
+TC .lime
+REFPLACE .digit "GAUSS_START" { char .play }
+
+
+END

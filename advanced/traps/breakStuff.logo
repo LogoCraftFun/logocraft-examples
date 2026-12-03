@@ -1,0 +1,70 @@
+; LogoCraft Example - Break Draw Mode
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+; helpers for dramatic trap reveal
+
+TO _sheetBreak :width :dist :delay
+; HELP: dramatic block breaking
+; breaks blocks line by line
+; USAGE: sheetBreak :width :dist :delay
+; :width blocks to T left
+; :dist blocks in direction T aimed
+; :delay in ticks per block
+
+DRAWMODE .break
+LT 90
+BK 1
+REPEAT :width
+[
+  FD 1
+  PUSHTURTLE
+  RT 90
+  REPEAT :dist
+  [
+    FD 1
+    SLEEP :delay
+  ]
+  POPTURTLE
+]
+DRAWMODE .default
+END
+
+
+TO _sheetSpiralBreak :side :delay
+; HELP: even more dramatic breaking
+; spirals in from outer perimeter
+; USAGE: sheetSpiralBreak :side :delay
+; :side blocks in direction T aimed
+; :delay in ticks per block
+
+DRAWMODE .break
+
+make :side :side - 1
+LT 90
+; BK 1
+WHILE :side > 0
+[
+  make :thisSide :side
+  REPEAT 4
+  [
+    ; the last side is short one
+    IF REPCOUNT = 4
+    [
+      make :thisSide :side - 1
+    ]
+    ; is equivalent of FD side
+    REPEAT :thisSide
+    [
+      FD 1
+      SLEEP :delay
+    ]
+    RT 90
+  ]
+  FD 1
+  SLEEP :delay
+  ; now at corner of next loop
+  make :side :side - 2
+]
+DRAWMODE .default
+END

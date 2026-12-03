@@ -1,0 +1,94 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/typeText
+INCLUDE "examples/libs/shapes2D
+
+TO counterHints
+; HELP: record and display Gauss results
+; run once <a>setupCounter</a>
+; to reset <h>clearDisplay</h>
+
+PRINT "hint: <h>counterHints</h>"
+
+END
+
+TO setupCounter
+; HELP: setup event
+; USAGE:
+
+ONEVENT "GAUSS.ATREST" "GAUSSRECORD" true
+ACTIONBAR "setup complete for counter event"
+
+END
+
+TO cleanupCounter
+; HELP: cleanup event
+; USAGE:
+
+EVENTREMOVE "GAUSS.ATREST"
+
+END
+
+
+TO displayCount :anchor :index :value
+; HELP: display count at slot index
+; USAGE:
+; displayCount :anchor :index :value
+
+HOME :anchor
+
+slide.z :index * 2 - 1
+slide.Y -1
+LT 90
+
+print .debug { "index" :index, "value" :value }
+
+make :digits FORMAT "%03d" [ :value ]
+make :rdigits REVERSE :digits
+
+TRAILALPHASTYLE .led
+TC .green
+type :rdigits
+
+END
+
+
+TO GAUSSRECORD :countData
+; HELP: display count at slot index
+; USAGE:
+; displayCount :index :value
+; @counter engine receives events from @gauss
+; so LED update steps are separate from collision handling
+
+MAKE :index GET :countData "slot"
+MAKE :value GET :countData "count"
+
+PRINT .debug { "slot" :index , "count" :value }
+
+displayCount "slotzero" :index :value
+
+END
+
+TO clearDisplay :anchor :slots
+; HELP: clear all slot displays
+; USAGE:
+; clearDisplay :anchor :slots
+; :anchor - marker for slots end
+; :slots - number of slots
+; EXAMPLES:
+;   clearDisplay "slotzero" 18
+
+HOME :anchor
+make :range :slots * 2
+
+TB "air
+TRON
+RT 180
+slide.r 2
+slide.y -1
+FD 1
+sheet 3 :range
+
+END

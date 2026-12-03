@@ -1,0 +1,53 @@
+; LogoCraft Demo - Minecraft Sounds
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+;
+
+TO pianoHints
+; HELP: sound demo hints
+;
+; check out <h>demoPiano</h>
+
+PRINT "hint: <h>pianoHints</h>"
+END
+
+
+to demoPiano [ :options  { } ]
+; HELP: play notes
+; USAGE:
+; demoPiano [ :options ]
+; :options - DICT (optional), poss keys
+; "vol" - how loud 0 - 10 (default 5)
+; "marker" - where to play, marker name
+;   if none, default to turtle
+; NOTES:
+; uses <h>PLAYSOUND</h>
+; EXAMPLES:
+;   demoPiano { "vol" 8 }
+;   demoPiano { "vol" 6 , "marker" "name"}
+
+if :options.HASKEY? "marker"
+[
+  make :ref :options.GET "marker"
+  make :pos POS_AT :ref
+]
+ELSE
+[ make :pos POS_AT ]  ; default to turtle
+make :vol :options.GET "vol" 5
+
+; pitch = 2^(noteOffset / 12)
+; Examples: C=1.0, C#=1.059, D=1.122, E=1.260, F=1.335, G=1.498, A=1.682, B=1.888
+
+make :soundName "block.note_block.harp"
+make :notes { C 1.0 , D 1.122 , E 1.260 , F 1.335 , G 1.498 , A 1.682 , B 1.888  }
+
+; foreach :note KEYS :notes  ; DICT wants to alpha sort keys
+make :scale [ C D E F G A B ]
+foreach :note :scale
+[
+  make :pitch GET :notes :note 0.5
+  PLAYSOUND :soundName { pos :pos , volume :vol , pitch :pitch }
+  sleep 6
+]
+
+END

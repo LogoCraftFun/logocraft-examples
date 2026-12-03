@@ -1,0 +1,36 @@
+; LogoCraft Playground - Basic Shapes
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+; Interesting Logo procedures for drawing shapes
+INCLUDE "examples/libs/shapes2D
+
+TO shape2DHints
+; HELP: playground for 2D
+; explore various approaches to draw
+; outlined shapes
+; <h>poly</h> <h>polyR</h> <h>arc</h>
+; <h>polyPie</h>
+; filled Shapes
+; <h>FD.FILL</h>
+; <h>polyRFill</h>
+
+PRINT "try <h>shape2DHints</h>"
+END
+
+to polyPie :len :totSides :nSides
+; HELP: pie shaped portion to left
+; USAGE:
+; polyPie :len :totSides :nSides
+; only completes a pie shaped portion
+; RHR, so arc to left
+; EXAMPLES:
+;   polyPie 12 6 3
+;   polyPie 8 8 5
+
+repeat :nSides
+[
+  fd :len
+  lt 360 / :totSides
+]
+end

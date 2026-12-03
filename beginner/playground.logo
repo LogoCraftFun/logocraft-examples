@@ -1,0 +1,52 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+
+TO playgroundHints
+; HELP: hints for some features
+; be bold! <a>undo</a> is your friend!
+;
+; EXAMPLES:
+;   tryLoop
+;   noBlockSpiro
+
+PRINT "hint: <h>playgroundHints</h>"
+
+END
+
+TO tryLoop
+; HELP: rainbow sides
+; USAGE: tryLoop
+; run once, then UNDO a few times
+;
+; EXAMPLES:
+;   tryLoop
+;   UNDO
+;   UNDO 3
+;   UNDOALL
+
+TB "wool"
+MAKE :colors LIST .red .orange .yellow .green .blue .purple
+FOREACH :color :colors
+[
+PUSHUNDO
+TC :color
+FD 5
+RT 360 / COUNT :colors
+]
+END
+
+TO noBlockSpiro
+; HELP: stealth sides?
+; USAGE: <a>noBlockSpiro</a>
+TROFF
+DRAWLAG 2
+REPEAT 6
+[
+poly 4 8
+RT 60
+]
+DRAWLAG 0
+TRON
+END

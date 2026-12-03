@@ -1,0 +1,202 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+TO particleHints
+; HELP: particle hints
+; need two engines:
+; <a>/lc name engine fountain</a> and
+; <a>/lc name engine launcher</a>
+;
+; in fountain, drop in fountain.bnq:
+; <h>setupFountain</h> event handling once for engine
+;
+; in launcher, drop in launcher.bnq:
+; <h>startFountain</h> looping fountain
+; <h>stopFountain</h>
+; <h>demoPart</h> one-off bursts to try
+; check out <h>particleListing</h>
+;
+; when done, back to fountain
+; <h>cleanupFountain</h> to de-register events
+
+PRINT "hint: <h>particleHints</h>"
+END
+
+; run in launcher engine
+to startFountain [ :options  { } ]
+; HELP: launcher on/off toggle
+; USAGE:
+; startFountain [ :options ]
+; :options - DICT (optional), poss keys
+; "delay" - ticks to wait between bursts
+; "ref" - where to launch, marker name
+;   if none, default to turtle
+; NOTES:
+; run in launcher engine !
+; EXAMPLES:
+;   startFountain { "delay" 20 }
+;   startFountain { "delay" 20 , "ref" "marker"}
+
+if :options.HASKEY? "ref"
+[ 
+  make :ref :options.GET "ref"
+  make :pos POS_AT :ref
+]
+ELSE
+[ make :pos POS_AT ]  ; default to turtle
+make :delay :options.GET "delay" 30
+
+make :eventData { "isOn" TRUE , "flarePos" :pos , "delay" :delay }
+
+EVENTQUEUE "DEMO.FLARE.UPDATE" :eventData
+
+END
+
+to stopFountain
+; HELP: launcher on/off toggle
+; USAGE:
+; <a>stopFountain</a>
+; NOTES:
+; run in launcher engine !
+; if runaway loop, halt with <a>/lc STOP</a>
+
+EVENTQUEUE "DEMO.FLARE.UPDATE" { "isOn" FALSE  }
+
+END
+
+
+TO demoPart :type [ :speed 0.08 ]
+; HELP: simple, one-shot particle demo
+; USAGE:
+; demoPart :type [ :speed ]
+; :type - try <h>particleListing</h>
+; :speed - optional, default 0.08
+; EXAMPLES:
+;   demoPart "SOUL_FIRE_FLAME" 0.05
+;   demoPart "REVERSE_PORTAL" 0.08
+
+make :spread VEC 0.2 0.4 0.2
+make :options { "type" :type , "count" 30 , "spread" :spread , "speed" :speed }
+
+SPAWNPARTICLE :options
+
+END
+
+TO particleListing
+; HELP: suggestions
+; to consider:
+; <c>GLOW</c>  decent green/blue
+; <c>FIREWORK</c>  stars
+; <c>SOUL_FIRE_FLAME</c>  blue flames
+; <c>CLOUD</c> big white flakes
+; <c>LARGE_SMOKE</c> big black flakes
+; <c>CAMPFIRE_SIGNAL_SMOKE</c> big dk gray puffs, last 10-15 sec
+; <c>CAMPFIRE_COSY_SMOKE</c> big med gray puffs, last 5 sec
+; <c>REVERSE_PORTAL</c> purple flakes up/out
+; <c>DRAGON_BREATH</c> purple flakes quick
+; <c>SMALL_FLAME</c> red/orange flames burst out
+; <c>TOTEM_OF_UNDYING</c>  med green balls, burst out, slow fade
+
+
+; maybe:
+; HAPPY_VILLAGER green plusses slower rising
+; ANGRY_VILLAGER red/orange/white puffs rising
+; ELECTRIC_SPARK too fast to notice
+; PORTAL purple down
+; HEART red hearts
+; NOTE multi color notes
+
+; no thanks:
+; SOUL
+; ENCHANT
+; WHITE_ASH
+; UNDERWATER
+; MYCELIUM
+; END_ROD, GLOW, SOUL_FIRE_FLAME, SOUL, ELECTRIC_SPARK, FLAME, ENCHANT, PORTAL, WITCH, DRAGON_BREATH, FIREWORK, CRIT, ENCHANTED_HIT, SMOKE, LARGE_SMOKE, CLOUD, HAPPY_VILLAGER, HEART, ANGRY_VILLAGER, NOTE, SNOWFLAKE, DRIPPING_WATER, DRIPPING_LAVA, DRIPPING_HONEY, FALLING_WATER, FALLING_LAVA, FALLING_HONEY, BUBBLE, BUBBLE_POP, NAUTILUS, DOLPHIN, CAMPFIRE_COSY_SMOKE, CAMPFIRE_SIGNAL_SMOKE,
+; COMPOSTER, FLASH, LANDING_LAVA, REVERSE_PORTAL, WHITE_ASH, SMALL_FLAME, TOTEM_OF_UNDYING, UNDERWATER, SPLASH, MYCELIUM
+
+END
+
+; =========================
+; ===  fountain engine  ===
+; =========================
+
+TO setupFountain
+; HELP: setup event handlers
+; <a>setupFountain</a>
+; run in fountain engine
+
+PROPSET "isOn" false
+PROPSET "delay" 50
+PROPSET "flarePos" POS_AT
+
+ONEVENT "DEMO.FLARE.UPDATE" "_handleFlareUpdate" true
+
+actionbar "completed fountain event setup"
+
+END
+
+TO cleanupFountain
+; HELP: cleanup event handlers
+; <a>cleanupFountain</a>
+; run in fountain engine
+
+EVENTREMOVE "DEMO.FLARE.UPDATE"
+
+END
+
+to _handleFlareUpdate :data
+; HELP: fountain event handler
+; USAGE:
+; _handleFlareUpdate
+; handles event, in fountain engine
+
+make :isOn :data.GET "isOn" false
+PROPSET "isOn" :isOn
+
+if :data.HASKEY? "flarePos"
+[
+  make :flarePos :data.GET "flarePos"
+  PROPSET "flarePos" :flarePos
+	PRINT .debug WORD "flare at: " :flarePos
+]
+if :data.HASKEY? "delay"
+[
+  make :delay :data.GET "delay"
+  PROPSET "delay" :delay
+]
+
+PRINT .debug WORD "update flare isOn: " :isOn
+if :isOn
+[
+  PRINT "starting loop"
+  runFountainLoop
+]
+END
+
+TO runFountainLoop
+; HELP: auto run in fountain
+; USAGE:
+; <a>runFountainLoop</a>
+; called from handler, in fountain engine
+; loops while toggle is on
+
+; start loop and listening
+make :isOn PROP "isOn" false
+make :targetPos PROP "flarePos"
+
+make :type "SOUL_FIRE_FLAME"
+make :spread VEC 0.2 0.4 0.2
+make :speed 0.2
+make :options { "type" :type , "pos" :targetPos , "count" 30 , "spread" :spread , "speed" :speed }
+
+while :isOn
+[
+  PLAYSOUND "minecraft:entity.generic.explode"
+  ; PLAYSOUND "minecraft:entity.firework_rocket.blast"
+	SPAWNPARTICLE :options
+	SLEEP 50 true  ; is interruptable
+	make :isOn PROP "isOn" false
+]
+END

@@ -1,0 +1,8 @@
+; tunnels
+INCLUDE "examples/intermediate/tunnels
+
+TO main
+
+tunnelHints
+
+END

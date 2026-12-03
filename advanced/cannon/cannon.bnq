@@ -1,0 +1,9 @@
+; cannon
+INCLUDE "examples/advanced/cannon
+
+TO main
+
+setupCannon
+cannonHints
+
+END

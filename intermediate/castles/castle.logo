@@ -1,0 +1,118 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes2D
+INCLUDE "examples/libs/shapes3D
+INCLUDE "examples/libs/extrude
+
+TO castleHints
+; HELP: build a castle
+; <h>castle</h>
+; place and name SurveyMarker in a flat spot
+; marker will be in center of castle
+
+PRINT "hint: <h>castleHints</h>"
+
+END
+
+to _wall :length :height
+; HELP: castle helper
+; USAGE:
+; _wall :length :height
+
+pusht
+rrt 90
+sheet :height :length
+popt
+troff
+fd :length
+tron
+END
+
+TO _windows :radius
+; HELP: castle helper
+; USAGE:
+; _windows :radius
+; turtle FD should be up
+
+make :dist :radius + 1
+pusht
+troff
+bk 3  ; windows 3 blocks below roof
+tron
+pdn 90
+tb "air
+repeat 4
+[
+	pusht
+	rrt 90
+	sheet 2 :dist
+	popt
+	rt 90
+]
+popt
+END
+
+TO _turret :height :radius
+; HELP: castle helper
+; USAGE:
+; _turret :height :radius
+
+make :nSides 18
+pipePolyRings :height :radius :nSides
+_windows :radius
+make :roof 2 + :radius
+conePoly :roof :roof :nSides false
+END
+
+to castle :marker [ :options { } ]
+; HELP: build a castle
+; USAGE:
+; <a>castle</a> :marker [ :options ]
+; :marker at center of castle
+; :options is optional DICT of optional keys/values
+;   <c>wallLength</c> - default 18
+;   <c>wallHeight</c> - default 5
+;   <c>turretRadius</c> - default 4
+;   <c>material</c> - default "stone_bricks"
+; NOTES:
+; place / name a marker ( say <c>thekeep</c> ), then run
+; if using tintable blocks, set <a>TC .yellow</a> first
+; EXAMPLES:
+;   castle "thekeep
+;   castle "thekeep { wallLength 12 }
+;   castle "thekeep { turretRadius 6 }
+;   castle "thekeep { material "concrete" }
+
+; experiment with different values
+make :wallLength :options.GET "wallLength" 18
+make :wallHeight :options.GET "wallHeight" 5
+make :turretRad :options.GET "turretRadius" 4
+make :material :options.GET "material" "stone_bricks"
+
+make :turretHeight :wallHeight + 5
+
+home :marker
+troff
+slide.fd :wallLength / 2
+slide.r :wallLength / 2
+lt 90
+; now at first corner
+; show
+
+tb :material
+tron
+
+repeat 4
+[
+	tron
+	_wall :wallLength :wallHeight
+	lt 90
+	pusht
+	pup 90
+	_turret :turretHeight :turretRad
+	popt
+]
+
+END

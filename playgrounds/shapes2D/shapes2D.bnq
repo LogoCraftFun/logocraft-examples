@@ -1,0 +1,8 @@
+; shapes2D
+INCLUDE "examples/playgrounds/shapes2D
+
+TO main
+
+shape2DHints
+
+END

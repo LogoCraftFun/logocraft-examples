@@ -1,0 +1,275 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/collisions
+INCLUDE "examples/demos/golf/landscape
+INCLUDE "examples/demos/golf/match
+
+; test out the SimpleBall entity for golf
+
+TO golfHints
+; HELP: setup and play a hole
+; SETUP:
+; if not in place, landscape hole/course first
+;   <h>landscapeHints</h>
+; <h>setupDemoGolf</h> for ball handlers
+; STEPS:
+; <h>dropAt</h> tee marker to tee-off
+; aim and set turtle pitch for <h>chipShot</h> or
+; just aim and select club (loft) <h>swing</h>
+; <h>move2lie</h> once on fairway (we hope!)
+; on green, sink in cup for accolades
+; when finished, <h>cleanupDemoGolf</h>
+; NOTES:
+; <h>AIM2</h> or <h>DIST2</h> flag is almost cheating!
+; <h>mulligan</h> only for duffers!
+
+PRINT "hint: <h>golfHints</h>"
+
+END
+
+TO setupDemoGolf
+; HELP: setup events
+; USAGE:
+; <a>setupDemoGolf</a>
+
+loadClubs
+
+ONEVENT "ENTITY.SIMPLEBALL.COLLISION" "_HANDLE_GOLF_BOUNCE" true
+ONEVENT "ENTITY.SIMPLEBALL.AT_REST" "_HANDLE_GOLF_REST" true
+ONEVENT "ENTITY.SIMPLEBALL.OUT_OF_BOUNDS" "_HANDLE_GOLF_OOB" true
+
+END
+
+TO cleanupDemoGolf
+; HELP: cleanup events
+; USAGE:
+; <a>cleanupDemoGolf</a>
+
+EVENTREMOVE "ENTITY.SIMPLEBALL.COLLISION"
+EVENTREMOVE "ENTITY.SIMPLEBALL.AT_REST"
+EVENTREMOVE "ENTITY.SIMPLEBALL.OUT_OF_BOUNDS"
+
+if MOBLIST.member? "golfball"
+[ MOBRM "golfball" ]
+
+END
+
+TO move2lie
+; HELP:
+; USAGE:
+; <a>move2lie</a>
+; re-position Turtle for next golfball stroke
+
+make :lie MOBPOS "golfball"
+troff
+draw2 BLOCKPOS :lie
+PROPSET "lastLie" :lie
+
+END
+
+to mulligan
+; HELP: re-drop ball at last lie
+; USAGE:
+; <a>mulligan</a>
+; turtle aim also preserved
+
+; MAKE :launch_vel VEC 0 0 0
+; make :launch_pos POS_AT "lastSwing"
+
+; snapturtle "lastSwing"
+dropAt "lastSwing"  ; ref rather than just POS
+ACTIONBAR "Better luck this time!"
+
+END
+
+to dropAt :markerName
+; HELP: drop ball at ref
+; USAGE:
+; <a>dropAt</a> :markerName
+; EXAMPLES:
+;   dropAt "tee
+
+MAKE :launch_vel VEC 0 0 0
+make :launch_pos POS_AT :markerName
+PROPSET "lastLie" :launch_pos
+
+make :surfaces {
+  "minecraft:moss_block" { friction 0.05 , bounce VEC 1 0.7 1 } ,
+  "#minecraft:wool"      { friction 0.1 , bounce VEC 0.8 0.5 0.8 } ,
+  "minecraft:grass_block" { friction 0.3 , bounce VEC 0.6 0.5 0.6 } ,
+  "minecraft:stone"      { friction 0.1 , bounce VEC 0.9 0.9 0.9 } ,
+  "minecraft:sand"       { friction 0.6 , bounce VEC 0.3 0.3 0.3 } ,
+  "minecraft:end_rod"    { friction 0.6 , bounce VEC 0.1 0.1 0.1 } ,
+  "minecraft:quartz_slab" { friction 0.6 , bounce VEC 0.1 0.1 0.1 } ,
+  "default"              { bounce VEC 0.5 0.4 0.5 }
+}
+
+make :physics  { mass 0.175 , drag 0.02  }
+make :options { velocity :launch_vel , physics :physics , gravity true , size 1 , restitution 0.8 , stepup 1 , surfaces :surfaces }
+
+if MOBLIST.member? "golfball"
+[ MOBRM "golfball" ]
+MOBSPAWN "BALL" "golfball" :launch_pos :options
+
+END
+
+TO chipShot :vzero
+; HELP: simulate golfball stroke
+; USAGE:
+; <a>chipShot</a> :vzero
+; :vzero - magnitude of vel vector
+;   range 0.0 to 3.0
+;
+; NOTES:
+; aim from Turtle pos and FD orientation
+; but existing ball will be launched
+;
+; EXAMPLES:
+; try <a>chipShot 0.7</a>
+
+markturtle "lastSwing"
+
+MAKE :launch_vel VEC_FROM_HEADING :vzero
+; print word "v0: " :launch_vel
+make :launch_pos POS_AT
+
+make :physics  { mass 0.175 , drag 0.02 }
+make :options { velocity :launch_vel , physics :physics , gravity true , size 1 , restitution 0.8}
+
+make :type "SOUL_FIRE_FLAME"
+make :spread VEC 0.2 0.4 0.2
+make :speed 0.2
+make :partOptions { "type" :type , "pos" :launch_pos , "count" 30 , "spread" :spread , "speed" :speed }
+
+; PLAYSOUND "minecraft:entity.firework_rocket.blast"
+; MOBSPAWN "BALL" "golfball" :launch_pos :options
+; SPAWNPARTICLE :partOptions
+
+MOBSETVELOCITY "golfball" :launch_vel
+
+END
+
+
+TO swing :clubName :powerPct
+; HELP: simulate club loft stroke
+; USAGE:
+; swing :clubName :powerPct
+; :clubName - key in <h>loadClubs</h>
+; :powerPct - 1.0 is 100% power
+;
+; NOTES:
+; aim from Turtle pos and FD orientation
+; existing ball will be launched
+; power tuned to 100% drives 180 blocks (meters)
+;
+; EXAMPLES:
+;   swing .iron5 0.7
+
+markturtle "lastSwing"
+
+make :clubBag PROP "golfClubs"
+make :defaultClub :clubBag.GET "iron5"
+make :club :clubBag.GET :clubName :defaultClub
+make :clubPower :club.GET "power" 1.0
+make :clubPitch :club.GET "pitch" 30
+make :baseVelocity 3.0
+; future, if too much power, make drive direction erratic
+
+make :appliedPower :clubPower * :powerPct * :baseVelocity
+pitchup :clubPitch
+PRINT { pitch :clubPitch , power :appliedPower }
+
+MAKE :launch_vel VEC_FROM_HEADING :appliedPower
+pitchdown :clubPitch
+MOBSETVELOCITY "golfball" :launch_vel
+
+END
+
+TO _HANDLE_GOLF_OOB :data
+; HELP: handle when ball OOB
+PRINT "Whammy! Out of Bounds!"
+END
+
+TO _HANDLE_GOLF_REST :data
+; HELP: handle when ball stopped
+
+make :driveDist 0
+if PROP? "lastLie"
+[
+make :here :data.GET "position"
+make :driveDist DIST2 ( PROP "lastLie" ) :here
+]
+
+PRINT FORMAT "Drove %d blocks!" [ ( ROUND :driveDist ) ]
+
+print .debug "Ball Stopped"
+if :data.GET "in_water"
+[
+  PRINT "... but into the drink!"
+]
+make :cupBlocks [ "minecraft:quartz_slab" , "minecraft:quartz_stairs" ]
+make :block :data.GET "block"
+if :cupBlocks.MEMBER? :block
+[
+  make :whole ROUND :here.y
+  if :whole <> :here.y
+  [
+    PRINT "Get in the hole!"
+    make :spread VEC 0.2 0.6 0.2
+    make :options { "type" "FIREWORK" , "pos" :here , "count" 30 , "spread" :spread , "speed" 0.1 }
+    SPAWNPARTICLE :options
+
+    ; TODO: PLAYSOUND also ?
+  ]
+  ELSE
+  [ PRINT "Ooh, so close!  No gimmees with Logo!"]
+]
+ELSE
+[
+PRINT WORD "... at rest on: " :data.GET "block"
+]
+END
+
+TO _HANDLE_GOLF_BOUNCE :data
+; HELP: calc bounce off diff ores
+; *MUST* set mob velocity before ending !!
+
+; poss additions : gravel ?
+; print .debug :data
+
+; make :block :data.GET "block"
+; make :bounce :data.GET "bounce"
+; make :entity :data.GET "entity"
+; make :face :data.GET "face"
+
+; MOBSETVELOCITY :entity :bounce
+; print .debug SE :bounce :block :calc_bounce
+
+END
+
+
+to loadClubs
+; HELP: club names / props
+; NOTES:
+; iron9, iron7, iron5, iron3, wedge
+; wood5, wood3, wood1, putter
+
+; another option is
+; make :clubSet LOADJSON "examples/demos/golf/golfclubs
+
+make :clubSet {
+  "iron9" { "pitch" 45 , "power" 0.90 } ,
+  "iron7" { "pitch" 35 , "power" 0.90 } ,
+  "iron5" { "pitch" 25 , "power" 0.90 } ,
+  "iron3" { "pitch" 25 , "power" 0.90 } ,
+  "wood5" { "pitch" 27 , "power" 1.10 } ,
+  "wood3" { "pitch" 18 , "power" 1.10 } ,
+  "wood1" { "pitch"  9 , "power" 1.10 } ,
+  "wedge" { "pitch" 50 , "power" 0.70 } ,
+  "putter" { "pitch" 2 , "power" 0.33 } }
+
+PROPSET "golfClubs" :clubSet
+
+END

@@ -1,0 +1,29 @@
+; LogoCraft Library - Geometry math helpers
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+
+TO chord2radius :chord :height
+; HELP: radius of a circular arc from chord and rise
+; USAGE:
+;   chord2radius :chord :height
+; :chord  - horizontal span of the arc
+; :height - maximum rise above the chord
+; RETURNS:
+;   radius of the circle that produces this arc
+
+output (POWER :chord 2) / (8 * :height) + :height / 2
+END
+
+
+TO arcAng :chord :radius
+; HELP: half-angle subtended by a chord on a circle
+; USAGE:
+;   arcAng :chord :radius
+; :chord  - full chord length
+; :radius - radius of the circle
+; RETURNS:
+;   angle (degrees) from center to one end of the chord
+
+OUTPUT ASIN :chord / 2 / :radius
+END

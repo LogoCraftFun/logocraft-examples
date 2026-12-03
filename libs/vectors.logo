@@ -1,0 +1,42 @@
+; LogoCraft Library - Vector math helpers
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+; Note: several of these have been absorbed into core VEC functions
+
+
+TO vector2normal :vector
+; HELP: largest absolute component of a vector in the XZ plane
+; USAGE:
+;   vector2normal :vector
+; :vector - a VEC value (e.g. from VECT2 or VEC_)
+; RETURNS:
+;   ABS magnitude of the dominant horizontal axis (X or Z)
+
+make :vx :vector.dx
+make :vz :vector.dz
+
+IF (ABS :vx) > (ABS :vz)
+[
+  OUTPUT ABS :vx
+]
+ELSE
+[
+  OUTPUT ABS :vz
+]
+END
+
+
+TO face2 :marker
+; HELP: orient turtle toward the dominant axis of a marker
+; USAGE:
+;   face2 :marker
+; :marker - named survey marker to aim toward
+; NOTES:
+;   snaps to the nearest cardinal axis (N/S/E/W), not an exact heading
+;   use AIM2 for an exact heading toward a marker
+
+MAKE :vect VECT2 :marker
+make :orient VEC_DOMINANT_AXIS :vect
+PR WORD "Set Orient = " :orient
+setorient :orient
+END

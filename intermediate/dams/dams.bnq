@@ -1,0 +1,8 @@
+; dams
+INCLUDE "examples/intermediate/dams
+
+TO main
+
+damHints
+
+END

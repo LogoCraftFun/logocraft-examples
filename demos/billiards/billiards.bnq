@@ -1,0 +1,7 @@
+; billiards
+INCLUDE "examples/demos/billiards
+
+TO main
+  setupBilliards
+  billiardsHints
+END

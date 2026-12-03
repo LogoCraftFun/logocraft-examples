@@ -1,0 +1,6 @@
+; clipboard
+INCLUDE "examples/demos/clipboard
+
+TO main
+  clipboardHints
+END

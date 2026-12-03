@@ -1,0 +1,8 @@
+; castles
+INCLUDE "examples/intermediate/castles
+
+TO main
+
+castleHints
+
+END

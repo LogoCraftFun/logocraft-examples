@@ -1,0 +1,158 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes2D
+
+
+TO fairwayHints
+; HELP: more terraforming ideas
+;
+; STEPS:
+; construct a golf fairway
+;   build one segment (dogleg) at a time
+; place/name two markers: e.g. "near" "far"
+;   embed in ground surface
+;   fairway leg <h>craftFairwayLeg</h>
+; place/name markers at bunker location: "bunk"
+;   make bunker <h>buildBunker</h>
+;
+; NOTES:
+; uses moss_blocks for fairway, sand for bunkers
+; leave grass_blocks (dirt) for rough
+; whether tall grass grows or not
+; (collision cannot detect hit with tall grass)
+;
+
+PRINT "hint: <h>fairwayHints</h>"
+END
+
+TO craftFairwayLeg :start :end :rad
+; HELP: embed moss in ground
+; USAGE:
+; craftFairwayLeg :start :end :rad
+; EXAMPLES:
+;   craftFairwayLeg "apron" "doglegTurn" 8
+;   craftFairwayLeg "doglegTurn" "fringe" 10
+;   craftFairwayLeg "near" "far" 12
+
+
+drawmode .default
+tc .green
+tb "wool"
+PUSH
+_capsule :start :end :rad
+tb "moss_block"
+PUSH
+_fillmoss :start
+PUSH
+_capsule :start :end :rad
+
+END
+
+to _fillmoss :ref
+; HELP: fills moss inside bounds
+; USAGE:
+; _fillmoss :ref
+; :ref - marker name
+
+home :ref
+slide.y -1
+pup 90
+tb "moss_block"
+fill2D { maxdist 125 , stop .wool , replace .any }
+
+END
+
+TO _capsule :start :end :rad
+; HELP: draws bounds for leg
+; USAGE:
+; _capsule :start :end :rad
+
+make :line DIST2 :start :end
+home :start
+aim2 :end
+slide.y -1
+rt 90
+TROFF
+fd :rad
+TRON
+rt 90
+arc :rad 180
+fd :line
+arc :rad 180
+fd :line
+
+END
+
+TO buildBunker :ref [ :shape { "round" 2 } ]
+; HELP: embed sand in ground
+; USAGE:
+; buildBunker :ref [ :shape ]
+; :shape - (optional) { "type" scale, "nodes" [ ..9.. ] }
+;   { "round" 2 }
+;   { "peanut" 2 , nodes [ ] }
+
+drawmode .default
+tb "oak_log"
+PUSH
+
+home :ref
+slide.y -1
+TRON
+
+make :defaultScale 2
+make :defaultNodes [ 4 5 7 7 6 8 5 4 5 ]
+
+make :scale :defaultScale
+; print :shape
+
+; draw fill2D containment bounds
+PUSHT
+if :shape.HASKEY? "peanut"
+[
+  make :scale :shape.GET "peanut" :defaultScale
+  make :nodes :shape.GET "nodes" :defaultNodes
+  print SE "peanut: " :scale :nodes
+  peanutPoly :nodes :scale
+]
+if :shape.HASKEY? "round"
+[
+  make :scale :shape.GET "round" :defaultScale
+  print word "polyr: " :scale
+  polyR ( :scale * 4 ) 18 false  ; create a ring
+]
+
+POPT
+
+; fill2D inside bounds
+PUSH
+home :ref
+slide.y -1
+pup 90
+tb "sand"
+; MASKBLOCK "moss_block"  ; or "wool" if bunker around green
+; MASKMODE .xor
+
+fill2D { maxdist 125 , stop .logs , replace .any }
+
+; MASKMODE .default
+
+; replace bounds with sand
+home :ref
+slide.y -1
+
+PUSH
+PUSHT
+if :shape.HASKEY? "peanut"
+[
+  peanutPoly :nodes :scale
+]
+if :shape.HASKEY? "round"
+[
+  polyR ( :scale * 4 ) 18 false  ; replace the ring
+]
+POPT
+
+
+END

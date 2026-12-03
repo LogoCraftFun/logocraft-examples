@@ -1,0 +1,6 @@
+; court
+INCLUDE "examples/demos/racquetball
+
+TO main
+  courtHints
+END

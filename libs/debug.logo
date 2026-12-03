@@ -1,0 +1,15 @@
+; LogoCraft Library - Debugging helpers
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+
+TO CLIP :text
+; HELP: wrapper for clipping data from chat
+; USAGE:
+; CLIP :text
+; RETURNS:
+; text wrapped in clip tags, so PRINT renders link
+;   <verbatim><c>:text</c></verbatim>
+
+OUTPUT SE "<c>" :text "</c>"
+END

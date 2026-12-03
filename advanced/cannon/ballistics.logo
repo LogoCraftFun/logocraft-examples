@@ -1,0 +1,133 @@
+; LogoCraft Library - Advanced logo
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+
+TO cannonHints
+; HELP: hints for launching cannon
+; simulates launching from turtle with V0 and vector dir
+; confirm which handler is active and run <h>setupCannon</h>
+;   safe <h>HANDLE_TARGET</h>
+;   destructive <h>HANDLE_CANNON</h>
+; aim Turtle (<h>AIM_TO</h>) - direction and pitch up
+; run <h>boom</h> to launch
+; caution: tnt damage not UNDO'able
+; when done, <h>cleanupCannon</h> to de-register events
+
+PRINT "hint: <h>cannonHints</h>"
+
+END
+
+TO setupCannon
+; HELP: register handler
+; <a>/lc setupCannon</a>
+; be sure to confirm same handler not registered with
+; other engines, else unpredicable behaviour
+; try <a>EVENTLIST "all</a>
+
+; this handler blows stuff up!  careful!
+ONEVENT "ENTITY.SIMPLEBALL.COLLISION" "HANDLE_CANNON" true
+
+; this one is for target practice
+; use initial impact
+; ONEVENT "ENTITY.SIMPLEBALL.COLLISION" "HANDLE_TARGET" true
+; or let bounce to a stop
+; ONEVENT "ENTITY.SIMPLEBALL.AT_REST" "HANDLE_TARGET" true
+
+actionbar "completed cannon setup"
+
+END
+
+TO cleanupCannon
+; HELP: de-register handler
+; <a>/lc cleanupCannon</a>
+
+EVENTREMOVE "ENTITY.SIMPLEBALL.COLLISION"
+
+FOREACH :mobname MOBLIST
+[
+  MOBREMOVE :mobname
+]
+actionbar "completed cannon cleanup"
+
+END
+
+
+TO HANDLE_CANNON :eventData
+; HELP: destructive target practice
+; explodes TNT at impact! (no UNDO!)
+; NOTES:
+; on impact, places redstone sensor
+; places tnt around
+; fires redstone pulse to set off tnt
+
+
+PRINT .debug :eventData
+
+MAKE :hitPos :eventData.GET "position"
+MAKE :ballName :eventData.GET "entity"
+
+MAKE :center BLOCKPOS :hitPos
+MAKE :oneLeft :center.TRANSLATE VEC -1 0 0
+MAKE :oneRight :center.TRANSLATE VEC 1 0 0
+
+MOBREMOVE :ballName
+
+BLOCKPLACE "tnt" :oneLeft
+BLOCKPLACE "tnt" :oneRight
+REFPLACE .sensor "trigger" :center
+
+SLEEP 10   ; seems without delay, sensor name not registered yet
+
+REDSTONEPULSE "trigger" 10
+SLEEP 20   ; ensure TNT "fuse" is lit before removal
+BLOCKBREAK  :center
+
+
+END
+
+TO HANDLE_TARGET :eventData
+; HELP: safe target practice
+; NOTES:
+; setup: place marker and name <c>bullseye</c>
+; ballistic shot places torch at impact
+; prints dist from target
+
+make :hitPos :eventData.GET "position"
+make :ballName :eventData.GET "entity"
+
+MOBREMOVE :ballName
+
+make :center BLOCKPOS :hitPos
+make :bullseye POS_AT "bullseye"
+make :hitDiff :center.VEC_TO :bullseye
+
+BLOCKPLACE "soul_torch" :center
+
+PRINT WORD "this far away: " :hitDiff
+
+END
+
+TO boom :vel
+; HELP: fire ballistic cannon
+; USAGE:
+; <a>boom :vzero</a>
+; aims in turtle direction
+
+make :vzero VEC_FROM_HEADING :vel
+make :launch_pos POS_AT
+
+make :ballName "bertha"
+
+; experiment with restitution (bounce)
+make :physics  { mass 0.175 , drag 0.0 }
+make :options { velocity :vzero , physics :physics , gravity true , showname false , restitution 0.6 }
+
+if MEMBER? MOBLIST :ballName
+[
+  MOBREMOVE :ballName
+]
+MOBSPAWN "SIMPLEBALL" :ballName :launch_pos :options
+
+
+END

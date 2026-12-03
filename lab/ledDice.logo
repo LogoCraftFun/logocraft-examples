@@ -1,0 +1,137 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+; A lab for the LED blocks, the controls, the arrow and the die.
+; - ldLed: a row of every LED character, in each of several colours
+; - ldDice: a row of dice, TAS .dice
+; - ldPad: a pad of named controls, arrows and a die, to punch
+
+INCLUDE "examples/libs/typeText
+
+TO ldHints
+; HELP: LED blocks, controls, arrows and dice
+; Clear ground ahead and to the right; turtle on the ground.
+; <h>ldSetup</h> first, and again after each load
+; <h>ldLed</h> rows of LED characters in 6 colours
+; <h>ldDice</h> a row of dice: 1 to 6, then 3 rolled
+; <h>ldPad</h> a pad of controls to punch, 3 ahead of the
+;   turtle: stand behind it, looking the way it looks
+; <h>ldCleanup</h> takes them all away
+PRINT "hint: <h>ldHints</h>"
+END
+
+TO ldSetup
+; HELP: the lists ldPad and ldCleanup use
+; USAGE:
+; <a>ldSetup</a>
+MAKE :ldNames []
+MAKE :ldSpots []
+PRINT "LED lab ready"
+END
+
+TO ldLed
+; HELP: every LED character, a row per colour
+; USAGE:
+; <a>ldLed</a>
+TAS .led
+FOREACH :c [ green red yellow cyan orange white ] [
+  PUSHT
+  TC :c
+  TRON
+  type "0123456789abcdef:.-+;,?
+  TROFF
+  POPT
+  SLIDE.L 2
+]
+TAS .blocks
+END
+
+TO ldDice
+; HELP: dice 1 to 6 in six colours, then three rolled
+; USAGE:
+; <a>ldDice</a>
+
+PUSHT
+TAS .dice
+TRON
+MAKE :n 1
+FOREACH :c [ red blue white yellow black purple ] [
+  TC :c
+  typeA FORMAT "%d" LIST :n
+  MAKE :n :n + 1
+]
+TC .lime
+type "???
+TROFF
+TAS .blocks
+POPT
+END
+
+TO ldPad
+; HELP: named controls, arrows and a die, 3 ahead
+; USAGE:
+; <a>ldPad</a>
+; Bottom row: rewind play pause stop step record.
+; Top row: arrows left, down (drop) and right, rotate,
+; an arrow up, and a die. Punch or use one: its event
+; prints; punching the die rolls it.
+
+PUSHT
+SLIDE.FD 3
+TAS .led
+PUSHT
+_ldPlace .rewind "ldRew .white
+_ldPlace .play "ldPlay .lime
+_ldPlace .pause "ldPause .yellow
+_ldPlace .stop "ldStop .red
+_ldPlace .step "ldStep .cyan
+_ldPlace .record "ldRec .orange
+POPT
+SLIDE.UP 2
+LT 90 _ldPlace "arrow "ldLeft .cyan RT 90
+PDN 90 _ldPlace "arrow "ldDrop .cyan PUP 90
+RT 90 _ldPlace "arrow "ldRight .cyan LT 90
+_ldPlace .rotate "ldRot .magenta
+PUP 90 _ldPlace "arrow "ldUp .cyan PDN 90
+_ldPlace "die "ldDie .red
+TAS .blocks
+POPT
+PRINT "punch the pad's blocks; <a>/lc ldCleanup</a> when done"
+END
+
+TO _ldPlace :what :name :color
+; HELP: helper
+; place one named block, listen for it, step right
+TC :color
+REFPLACE .digit :name { char :what }
+ONEVENT WORD "PLAYER.DIGIT. :name "_ldPress true
+MAKE :ldNames :ldNames.LPUT  :name
+MAKE :ldSpots :ldSpots.LPUT (POS_AT)
+SLIDE.R 1
+END
+
+TO _ldPress :data
+; HELP: print a pad event; a punched die rolls
+IF (GET :data "char) = "die [
+  IF (GET :data "action) = "punch [
+    MAKE :was (GET :data "value)
+    MAKE :now ROLLDIE (GET :data "digit)
+    PRINT FORMAT "%s rolled %d (was %d)" (LIST (GET :data "digit) :now :was)
+    STOP
+  ]
+]
+PRINT FORMAT "%s %s: %s %s" (LIST (GET :data "digit) (GET :data "action) (GET :data "char) (GET :data "facing ""))
+END
+
+TO ldCleanup
+; HELP: take the pad, dice and LED rows away
+; USAGE:
+; <a>ldCleanup</a>
+
+FOREACH :n :ldNames [ EVENTREMOVE WORD "PLAYER.DIGIT. :n ]
+; false: BLOCKBREAK isn't undoable, as REFPLACE isn't
+FOREACH :p :ldSpots [ BLOCKBREAK :p false ]
+MAKE :ldNames []
+MAKE :ldSpots []
+END

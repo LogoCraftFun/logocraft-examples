@@ -1,0 +1,6 @@
+; table
+INCLUDE "examples/demos/billiards
+
+TO main
+  tableHints
+END

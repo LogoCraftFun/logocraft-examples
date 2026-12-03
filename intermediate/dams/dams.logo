@@ -1,0 +1,156 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/geometry
+INCLUDE "examples/libs/vectors
+INCLUDE "examples/libs/wedges
+
+TO damHints
+; HELP: build various dam styles
+; place and name SurveyMarkers
+;   red - near; blue - far
+; on opposite sides of river/gorge
+; <h>testDam</h>
+; <h>testDamArc</h>
+; <h>straight</h>
+; once form a reservoir, fill with
+; <h>testFlood</h>
+; <h>floodPool</h>
+
+PRINT "hint: <h>damHints</h>"
+
+END
+
+to straight :mark1 :mark2
+; HELP: straight, vertical wall
+; USAGE:
+; straight :mark1 :mark2
+; more of a retaining wall
+; EXAMPLES:
+;   straight "red "blue
+
+HOME :mark1
+PUSH
+tron
+face2 :mark2
+TB "concrete
+TC .light_gray
+
+make :vect VECT2 :mark2
+make :dist vector2normal :vect
+
+sdm .fill
+FD :dist
+sdm .default
+
+END
+
+TO testDamArc :mark1 :mark2
+; HELP: construct curved wedge dam
+; USAGE:
+; <a>testDamArc :mark1 :mark2</a>
+; dam curves toward left, looking from :mark1 to :mark2
+; EXAMPLES:
+;   testDamArc "red "blue
+
+TB "concrete
+TC .light_gray
+
+HOME :mark1
+PUSH
+face2 :mark2
+
+make :vect vect2 :mark2
+make :chord vector2normal :vect
+make :height ROUND :chord / 7
+make :angleDown 70
+
+bk 1
+tron
+PINGSTOP .solid
+PINGMAX 20
+
+make :radius chord2radius :chord :height
+make :theta arcAng :chord :radius
+
+LT :theta
+tron
+
+make :ang 2 * :theta
+
+print .debug word "R = " :radius
+print .debug word "theta = " :ang
+
+DRAWMODE .fill
+
+extrudeWedgeArc :radius :ang :angleDown
+END
+
+to testFlood :markShore
+; HELP: flood reservoir with glass
+; USAGE:
+; <a>testFlood :markShore</a>
+; :markShore elevation sets fill level
+; check code to set preview
+; or just go for it and UNDO if leaks!
+push
+drawmode .default
+TB "stained_glass
+TC .blue
+troff
+home :markShore
+pup 90
+tron
+fill2d
+END
+
+
+to floodPool :marker
+; HELP: flood reservoir with water
+; USAGE:
+; <a>floodPool :marker</a>
+; :marker elevation sets water fill level
+; check code to set preview
+; or just go for it and UNDO if leaks!
+
+home :marker
+pushundo
+
+drawmode .default
+tb "water
+
+pup 90  ; fill plane normal set by T FD dir
+; fill2d { maxdist 120 , mode .preview }
+fill2d { maxdist 120 }
+
+END
+
+
+to testDam :mark1 :mark2
+; HELP: construct straight wedge dam
+; USAGE:
+; <a>testDam</a> :mark1 :mark2
+; place/name markers on opposite sides
+; EXAMPLES:
+;   testDam "red "blue
+
+TB "concrete
+TC .light_gray
+
+drawmode .fill
+
+home :mark1
+PUSH
+face2 :mark2
+
+make :vect vect2 :mark2
+make :dist vector2normal :vect
+make :topWidth 2
+make :angleDown 60
+
+extrudeWedge :dist :topWidth :angleDown
+
+drawmode .default
+
+END

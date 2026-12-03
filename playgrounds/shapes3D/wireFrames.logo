@@ -1,0 +1,48 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+
+TO wirePoly :dist :radius :nSides
+; HELP:
+; USAGE: wirePoly :dist :radius :nSides
+; :radius is length for now
+; re-impl poly loop, need top and bottom, name turtle pos, draw2
+
+make :ang 360 / :nSides
+
+repeat :nSides
+[
+pusht
+pup 90
+fd :dist
+markturtle "lastTop
+
+POpt
+; back to bottom
+
+fd :radius
+lt :ang
+pusht
+
+pup 90
+fd :dist
+draw2 "lastTop
+popt
+]
+
+END
+
+
+to wireTest :dist :radius :nSides
+; HELP:
+; USAGE:
+
+; setup
+home
+slide.y 15
+pup 30
+
+wirePoly :dist :radius :nSides
+
+END

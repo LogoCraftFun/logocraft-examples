@@ -1,0 +1,191 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes2D
+INCLUDE "examples/libs/shapes3D
+INCLUDE "examples/libs/slices
+
+
+TO tableHints
+; HELP: billiards table hints
+;
+; construct billiards table
+; place marker name "cue"
+; table felt will be flush with top of marker
+; at location where cue ball starts
+;
+; do <h>buildTable</h> once
+;   if needed, <h>clearSite</h> before build
+;
+; finally, ready to play! see <h>billiardsHints</h>
+
+PRINT "hint: <h>tableHints</h>"
+END
+
+TO buildTable
+; HELP: construct table
+; USAGE:
+; <a>buildTable</a> around marker "cue"
+; does build over 3 UNDO contexts
+; leverage UNDOs if placement not ideal
+
+HOME "cue"
+RT 180
+TRON
+TB "wool"
+TC .green
+
+slide.r 7
+slide.bk 7
+slide.y -1
+
+markturtle "pocket"
+_buildSlate
+pushundo
+_buildBumper
+pushundo
+_makePockets
+_markRack
+
+END
+
+TO clearSite
+; HELP: terraform flat site for table
+; USAGE:
+; <a>clearSite</a> uses same marker "cue"
+; leverage UNDO if placement not ideal
+
+HOME "cue"
+RT 180
+pushundo
+
+TROFF
+MOVE2 VEC -15 -3 -15
+pushturtle
+TRON
+DRAWMODE .cut
+TRAILBLOCK "air"
+sheet 30 50
+popturtle
+slide.y 1
+DRAWMODE .fill
+TRAILBLOCK "stone"
+sheet 30 50
+DRAWMODE .default
+
+END
+
+
+TO _buildSlate
+; HELP: table helper
+TB "wool"
+TC .green
+TRON
+MOVE2 VEC -3 -1 -3
+pushturtle
+TC .brown
+sheet 21 37
+popturtle
+slide.y 1
+sheet 21 37
+
+END
+
+TO _buildBumper
+; HELP: table helper
+snapturtle "pocket"
+TB "wool"
+TC .green
+TRON
+MOVE2 VEC -1 1 -1
+_rect 16 32
+MOVE2 VEC -1 0 -1
+_rect 18 34
+MOVE2 VEC -1 0 -1
+_rect 20 36
+
+END
+
+TO _markRack
+; HELP: table helper
+home "cue"
+RT 180
+TROFF
+fd 15
+slide.y -1
+REFPLACE .marker "rack"
+END
+
+to _makePockets
+; HELP: table helper
+
+snapturtle "pocket"
+TRON
+
+MOVE2 VEC -1 1 -1
+pushturtle
+_cornerPockets 16 32
+popturtle
+_middlePockets 17 16
+
+END
+
+to _cutcup
+; HELP: table helper
+
+pushturtle
+simpleSlice false
+popturtle
+FD 1
+pushturtle
+simpleSlice false
+popturtle
+
+END
+
+TO _rect :width :length
+; HELP: table helper
+TRON
+REPEAT 2 [ FD :length LT 90 FD :width LT 90 ]
+END
+
+TO _cornerPockets :width :length
+; HELP: table helper
+tb "air
+
+REPEAT 2 [
+pushturtle
+pdn 90 _cutcup
+popturtle
+TROFF
+FD :length LT 90
+TRON
+pushturtle
+pdn 90 _cutcup
+popturtle
+TROFF
+FD :width LT 90
+TRON
+]
+END
+
+TO _middlePockets :width :length
+tb "air
+TROFF
+FD :length LT 90
+pushturtle
+TRON
+pdn 90
+slab 2 2 2
+popturtle
+
+TROFF
+FD :width
+TRON
+pushturtle
+pdn 90
+slab 2 2 2
+popturtle
+
+END

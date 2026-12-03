@@ -1,0 +1,145 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+; test out the Frisbee entity
+
+TO frisbeeHints
+; HELP: frisbee hints
+; <h>setupFrisbee</h> event handling once for engine
+; <h>setupDisc</h> for fling
+; <h>fling</h> frisbee
+; when done, <h>cleanupFrisbee</h> to de-register events
+
+PRINT "hint: <h>frisbeeHints</h>"
+END
+
+TO setupFrisbee
+; HELP: setup event handlers
+; <a>/lc setupFrisbee</a>
+
+PRINT "setup handlers for frisbee physics"
+ONEVENT "ENTITY.FRISBEE.COLLISION" "_HANDLE_DEMO_FRISBEE" true
+ONEVENT "ENTITY.FRISBEE.AT_REST" "_HANDLE_FRISBEE_REST" true
+
+; be sure to remove handlers reg with other engines
+; else unpredicable behaviour
+
+END
+
+TO cleanupFrisbee
+; HELP: remove event handlers
+; <a>/lc cleanupFrisbee</a>
+
+EVENTREMOVE "ENTITY.FRISBEE.COLLISION"
+EVENTREMOVE "ENTITY.FRISBEE.AT_REST"
+
+FOREACH :mobname MOBLIST
+[
+  MOBREMOVE :mobname
+]
+
+END
+
+TO setupDisc
+; HELP: setup for fling
+
+home
+slide.y 2
+rt 90
+show
+END
+
+
+; spin: slow 0.3 med 0.5 fast 0.9 rad/tick
+; vel: light 0.4 norm 0.7 drive 1.3 (+-0.2) blocks/tick
+; expect dist: light 30(10) norm 80(20) drive 200(50)
+; TODO: measured in game: 0.7 lands 9, stops 20; 1.2 lands 20, stops 40
+;
+; TODO: corrected from in-game throws (2026-11-23); was "positive curves right"
+; SPIN DIRECTION, with this :phys and an UP axis:
+; lift and Magnus push opposite ways; lift grows faster with speed
+; - :vzero below about 1.6: Magnus wins, positive spin curves left
+; - :vzero above about 1.6: lift wins, positive spin curves right
+; - Negative spin_rate: the mirror image (flips axis internally)
+; Example: fling 1.2 0.5 = left curve, fling 1.2 -0.5 = right curve
+
+TO fling :vzero :spin_rate
+; HELP: fling frisbee
+; USAGE:
+; fling :vzero :spin_rate
+; :vzero - magnitude of vector based on T direction
+; :spin_rate - (Magnus effect)
+;   positive spin curves left below :vzero 1.6, right above
+; EXAMPLES:
+; <a>fling 1.7 0.5</a>
+
+MAKE :launch VEC_FROM_HEADING :vzero
+PRINT .debug WORD "V0: " :launch
+
+make :phys  { mass 0.175 , drag 0.08 , lift 0.25 , liftscale 0.2 , magnus 0.20 , magnusscale 0.4 }
+make :feat  { lift true , magnus true , precession true }
+make :spin { axis VEC_FROM_UP 1 , rate :spin_rate }
+
+MAKE :options { "velocity" :launch , physics :phys , features :feat , spin :spin }
+PRINT .debug :options
+
+if MOBLIST.MEMBER? "disc1"
+[
+  MOBREMOVE "disc1"
+]
+MOBSPAWN "frisbee" "disc1" :options
+
+END
+
+
+TO _HANDLE_FRISBEE_REST :data
+; HELP: at_rest : the disc has stopped
+PRINT .debug "disc at_rest"
+PRINT .debug :data
+END
+
+TO _HANDLE_DEMO_FRISBEE :data
+; HELP: collision : slide or bounce
+
+print .debug :data
+
+MAKE :mob GET :data "entity"
+MAKE :type GET :data "type"
+MAKE :hitPos GET :data "position"
+MAKE :hitVel GET :data "velocity"
+
+; entity hits have no face
+MAKE :face GET :data "face" "none"
+
+if :face = "up"
+[
+  PRINT .debug "face=up"
+  MAKE :surfNormal GET :data "normal"
+
+  MOBPROP :mob "spinDecay 0.5
+  MOBPROP :mob "friction" 0.4
+
+  make :slideVec VEC 1 0 1
+  make :slide VEC_MULTIPLY :hitVel :slideVec
+  print .debug SE :face :hitPos :hitVel :slideVec
+
+ MOBSETVELOCITY :mob :slide
+
+]
+else
+[
+  PRINT WORD "type: " :type
+  make :bounce VEC 0 0 0
+
+  ; the event names the block it hit (none for an entity hit)
+  PRINT .debug WORD "hit block: " :data.GET "block" "none"
+  ; make :slideVec VEC 0.2 0 0.2
+  ; make :slide VEC_MULTIPLY :hitVel :slideVec
+  print .debug SE "not up" :type :face :hitPos :hitVel :bounce
+
+  MOBSETVELOCITY :mob :bounce
+]
+
+
+END

@@ -1,0 +1,51 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes2D
+
+TO courtHints
+; HELP: racquet ball court construction hints
+; build racquetball court ( glass box )
+; place marker at base corner, then
+;   <h>drawCourt</h>
+
+PRINT "hint: <h>courtHints</h>"
+END
+
+
+to drawCourt :marker :size
+; HELP: draw initial glass court
+; USAGE:
+; <a>drawCourt</a> :marker :size
+; :marker - corner starts above marker
+; :size - cube size in blocks
+; EXAMPLES:
+;   drawCourt "corner" 30
+
+home :marker
+rt 90
+tb "glass
+tron
+
+PUSHT
+sheet :size :size
+POPT
+PUSHT
+slide.y :size
+sheet :size :size
+POPT
+
+rrt 90
+repeat 4
+[
+tron
+PUSHT
+sheet :size :size
+POPT
+troff
+fd :size
+pdn 90
+]
+
+END

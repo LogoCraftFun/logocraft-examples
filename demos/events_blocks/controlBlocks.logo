@@ -1,0 +1,137 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/typeText
+
+TO controlHints
+; HELP: control blocks hints
+; <h>setupControlEvents</h> event handling once for engine
+; <h>setupBlocks</h> place digits near engine
+; punch or use digit blocks, counter updates!
+; when done,
+; <h>cleanupControlEvents</h> to de-register events
+; <h>cleanupBlocks</h> to remove blocks
+
+PRINT "hint: <h>controlHints</h>"
+END
+
+TO setupControlEvents
+; HELP: setup event handlers
+; <a>setupControlEvents</a>
+
+PRINT "setup handlers for events"
+ONEVENT "PLAYER.DIGIT.control_plus" "_handleControl" true
+ONEVENT "PLAYER.DIGIT.control_minus" "_handleControl" true
+
+actionbar "control blocks events ready!"
+
+END
+
+TO cleanupControlEvents
+; HELP: remove event handlers
+; <a>cleanupControlEvents</a>
+
+EVENTREMOVE "PLAYER.DIGIT.control_plus"
+EVENTREMOVE "PLAYER.DIGIT.control_minus"
+
+END
+
+
+to _displayCounter :counter
+; HELP: display counter as digits
+; USAGE: displayCounter :counter
+; :counter - integer to display
+; draw digits at marked location
+
+snapturtle "counterLoc"
+trailalphastyle .led
+trailcolor .red
+make :numText FORMAT "%2d" [ :counter ]
+type :numText
+; clear any previous digits
+tb "air
+fd 2
+
+END
+
+TO _handleControl :eventdata
+; HELP: event handler
+; USAGE: handleControl :event
+; :event - dictionary
+; update counter from block actions
+
+PRINT .debug :eventdata
+make :counter PROP "counter" 0
+make :control GET :eventdata "digit" "error"
+
+if :control = "control_plus"
+[
+	make :counter :counter + 1
+]
+
+if :control = "control_minus"
+[
+	make :counter :counter - 1
+]
+
+PRINT .debug WORD "Counter: " :counter
+_displayCounter :counter
+PROPSET "counter" :counter
+
+if SENSOR? "piston"
+[
+if :counter = 5
+[
+  REDSTONESET "piston" :counter
+]
+ELSE
+[
+  REDSTONESET "piston" 0
+]
+]
+
+END
+
+
+
+TO setupBlocks
+; HELP: initialize digit blocks
+; USAGE:
+; <a>setupBlocks</a>
+
+
+home
+slide.z -4
+trailalphastyle .terminal
+
+refplace .digit "control_minus" { char "- }
+slide.z -1
+refplace .digit "control_plus" { char "+ }
+
+PROPSET "counter" 0
+
+home
+slide.y 1
+slide.z -4
+MARKTURTLE "counterLoc"
+END
+
+TO cleanupBlocks
+; HELP: remove digit blocks
+; USAGE:
+; <a>cleanupBlocks</a>
+
+home
+slide.z -4
+DRAWMODE .break
+PUSHTURTLE
+FD 2
+POPTURTLE
+slide.y 1
+FD 2
+DRAWMODE .default
+
+; currently, no way to clear a named T location
+
+END

@@ -1,0 +1,97 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+; Minecraft entity tests: drop or throw one, and see which
+; ENTITY.MOB.COLLISION events it fires and where it ends up.
+; Most of all for falling_block: does it fire an event when it
+; lands and turns into a block?
+; Our results are in the entity types page of the LogoCraft docs.
+
+TO mbHints
+; HELP: Minecraft entity tests
+; Flat ground, clear for 20 blocks ahead. Put the turtle
+; on the ground, facing down the range.
+; <h>mbSetup</h> first, and again after each load: the handler
+; <h>mbDrop</h> :type drops one from 5 blocks up
+; <h>mbThrow</h> :type throws one ahead, 30 degrees up
+; <h>mbThrowWith</h> :type :options, e.g. { noai TRUE }
+; <h>mbCheck</h> after it lands: is it still there?
+; <h>mbCleanup</h> removes the handler and the entity
+; e.g. <a>/lc mbDrop "falling_block</a>, then <a>/lc mbCheck</a>
+; or <a>/lc mbThrowWith "slime { noai TRUE }</a>
+; Each hit prints in chat.
+PRINT "hint: <h>mbHints</h>"
+END
+
+TO mbSetup
+; HELP: register the test handler
+ONEVENT "ENTITY.MOB.COLLISION "_mbHit true
+MAKE :mbName "none
+MAKE :mbNum 0
+MAKE :mbLand "none
+PRINT "mob tests ready: <a>/lc mbDrop \"falling_block</a>"
+END
+
+TO mbDrop :type
+; HELP: drop one from 5 blocks above the turtle
+_mbNew :type
+MOBSPAWN :type :mbName POS_TRANSLATE POS_AT VEC 0 5 0
+PRINT FORMAT "dropped %s %s" LIST :type :mbName
+END
+
+TO mbThrow :type
+; HELP: throw one ahead, 30 degrees up, speed 0.8
+mbThrowWith :type {}
+END
+
+TO mbThrowWith :type :options
+; HELP: throw one as mbThrow does, with more MOBSPAWN options
+; e.g. mbThrowWith "slime { noai TRUE }
+_mbNew :type
+PUSHT
+PUP 30
+MAKE :v VEC_FROM_HEADING 0.8
+POPT
+MAKE :options PUT :options "velocity :v
+MOBSPAWN :type :mbName POS_TRANSLATE POS_AT VEC 0 1 0 :options
+PRINT FORMAT "threw %s %s with %s" LIST :type :mbName :options
+END
+
+TO _mbNew :type
+; HELP: a fresh name for each entity, so a late event can't mix them up
+IF MOBLIST.MEMBER? :mbName [ MOBREMOVE :mbName ]
+MAKE :mbNum :mbNum + 1
+MAKE :mbName WORD "mbmob :mbNum
+MAKE :mbStart POS_AT
+MAKE :mbLand "none
+END
+
+TO _mbHit :data
+; HELP: print each hit
+IF NOT (GET :data "entity) = :mbName [ STOP ]
+MAKE :where GET :data "position
+MAKE :mbLand :where
+MAKE :blk "-
+IF HASKEYP :data "block [ MAKE :blk GET :data "block ]
+PRINT FORMAT "hit: %s, %.1f blocks out, block %s" (LIST GET :data "type DIST2 :mbStart :where :blk)
+END
+
+TO mbCheck
+; HELP: after it lands: is it still listed, where is it, and what block is there?
+; An entity that's gone stays in MOBLIST (a known issue), so MOBPOS is
+; where it was last.
+PRINT FORMAT "%s in MOBLIST: %s" LIST :mbName MOBLIST.MEMBER? :mbName
+MAKE :p MOBPOS :mbName
+PRINT FORMAT "MOBPOS: %s, %.1f blocks out" LIST :p DIST2 :mbStart :p
+PRINT FORMAT "block at MOBPOS: %s" LIST BLOCKAT :p
+IF :mbLand = "none" [ PRINT "no COLLISION.MOB events" ] ELSE [
+  PRINT FORMAT "block at the last hit: %s" LIST BLOCKAT :mbLand
+]
+END
+
+TO mbCleanup
+; HELP: remove the handler and the entity
+EVENTREMOVE "ENTITY.MOB.COLLISION
+IF MOBLIST.MEMBER? :mbName [ MOBREMOVE :mbName ]
+END

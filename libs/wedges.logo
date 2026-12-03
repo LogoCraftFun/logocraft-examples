@@ -1,0 +1,97 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/extrude
+
+; custom wedges for building
+; dams, abutments, bridge bases?
+
+to wedgeSlice :angleDown :topWidth
+; HELP: helper to extrude a wedge
+; USAGE:
+; wedgeSlice :angleDown :topWidth
+; uses PING to draw down to ground surface
+
+make :half :topWidth / 2
+
+PINGSTOP .solid
+
+PUSHT
+RT 90
+FD :half
+PDN :angleDown
+FD PING
+POPT
+PUSHT
+LT 90
+FD :half
+PDN :angleDown
+FD PING
+POPT
+
+end
+
+
+to extrudeWedge :dist :topWidth :angleDown
+; HELP: extrude solid wedge
+; USAGE:
+; extrudeWedge :dist :topWidth :angleDown
+; :dist - blocks in T aimed direction
+; :topWidth - perpendicular across top
+; :angleDown - to wedge sides, from horizontal
+; EXAMPLES:
+;   extrudeWedge 20 2 70
+
+troff
+bk 1
+PINGSTOP .solid
+repeat :dist
+[
+  FD 1
+	pushturtle
+	tron
+	; execute cross section, on xyz
+	wedgeSlice :angleDown :topWidth
+	troff
+	popturtle
+]
+end
+
+to extrudeWedgeArc :sweep :deg :angleDown
+; HELP: extrude solid wedge
+; USAGE:
+; extrudeWedgeArc :sweep :deg :angleDown
+; :sweep - radius of arc to extrude
+; :deg - portion of arc to follow
+; :angleDown - to wedge sides, from horizontal
+; similar to <h>extrudeArc</h>
+; uses <h>wedgeSlice</h>
+
+make :circum :pi * 2 * :sweep
+make :arclen :deg / 360 * :circum
+make :nSteps ROUND :arclen
+make :stepTheta :deg / :nSteps
+
+troff
+bk 1
+repeat :nSteps
+[
+  fd 1
+  PUSHTURTLE
+  TRON
+  make :axes _axisSnap HEADING
+  if :axes.MEMBER? .north
+  [
+    setorient .north
+    wedgeSlice :angleDown 2
+  ]
+  if :axes.MEMBER? .east
+  [
+    setorient .east
+    wedgeSlice :angleDown 2
+  ]
+  POPTURTLE
+  rt :stepTheta
+]
+end

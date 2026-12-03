@@ -1,0 +1,30 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+TO clipboardHints
+; HELP: clipboard hints
+;
+; need to have something to copy; house, tree ?
+; place two markers, say "front" and "back"
+; on diagonal corners of bounding box
+; at base of structure, flush with ground
+; place a marker on top, to establish vertical extent
+;
+; process is
+; establish clip region from markers
+;   <h>CLIPREGION</h>  <h>CLIPSHOW</h>
+; copy (or cut) region to clipboard
+;   <h>CLIPCOPY</h>   <h>CLIPCUT</h>
+; OR export to file: json or STL (for 3D printer)
+;   <h>CLIPEXPORT</h>
+; OR import from file (json) to clipboard
+;   <h>CLIPIMPORT</h>
+;   try <a>CLIPIMPORT "examples/demos/clipboard/cabin</a>
+; move turtle to new location, preview placement
+;   <h>CLIPSHOW</h>
+;   <h>CLIPPASTE</h>
+
+PRINT "hint: <h>clipboardHints</h>"
+
+END

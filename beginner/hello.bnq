@@ -1,0 +1,10 @@
+; hello
+INCLUDE "examples/beginner
+
+TO main
+; run <a>main</a> to start
+  welcome
+  hints
+  shapeHints
+  playgroundHints
+END

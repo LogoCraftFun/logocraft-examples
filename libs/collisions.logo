@@ -1,0 +1,37 @@
+; LogoCraft Library - Collision vector bounce helpers
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+
+TO BOUNCE_CALC :velocity :normal
+; HELP: perfect elastic bounce off a surface
+; USAGE:
+;   BOUNCE_CALC :velocity :normal
+; :velocity - VEC of the incoming velocity
+; :normal   - VEC of the surface normal (unit vector pointing away from surface)
+; RETURNS:
+;   VEC of the reflected velocity (same magnitude, reversed normal component)
+
+MAKE :dot_product VEC_DOT :velocity :normal
+MAKE :reflection_term VEC_SCALE :normal 2 * :dot_product
+MAKE :bounce_vel VEC_SUBTRACT :velocity :reflection_term
+OUTPUT :bounce_vel
+END
+
+
+TO BOUNCE_WITH_DAMPING :velocity :normal :restitution
+; HELP: damped elastic bounce off a surface
+; USAGE:
+;   BOUNCE_WITH_DAMPING :velocity :normal :restitution
+; :velocity    - VEC of the incoming velocity
+; :normal      - VEC of the surface normal (unit vector)
+; :restitution - coefficient of restitution (0.0 to 1.0)
+;   1.0 = perfect bounce, no energy loss
+;   0.5 = loses half of normal-axis energy each bounce
+;   0.0 = no bounce, sticks to surface
+; RETURNS:
+;   VEC of the damped reflected velocity
+
+MAKE :perfect_bounce BOUNCE_CALC :velocity :normal
+OUTPUT VEC_SCALE :perfect_bounce :restitution
+END

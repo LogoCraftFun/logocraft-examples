@@ -1,0 +1,253 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/typeText
+
+; a fun side-quest to demo Logo capabilities
+
+TO _stroke
+; HELP: helper to draw cross-section
+; USAGE: _stroke
+pup 90
+slide.R 1
+slide.BK 1
+REPEAT 4
+[
+  FD 2
+  LT 90
+]
+
+END
+
+
+TO _arcR :radius :deg
+; HELP: local version of arc, with _stroke
+; USAGE: _arcR :radius :deg
+; :radius of arc, bends to Right
+; :deg of arc to draw in T direction
+
+make :chord :radius * 0.0175
+pusht
+_stroke
+popt
+
+REPEAT :deg
+[
+  FD :chord
+  pusht
+  _stroke
+  popt
+  RT 1
+]
+END
+
+TO _arcL :radius :deg
+; HELP: local version of arc, with _stroke
+; USAGE: _arcL :radius :deg
+; :radius of arc, bends to Left
+; :deg of arc to draw in T direction
+
+make :chord :radius * 0.0175
+make :stepAng 1
+make :nSteps :deg
+
+if :radius > 50
+[
+  make :stepAng 0.5
+  make :nSteps :deg * 2
+  make :chord :chord / 2
+]
+pusht
+_stroke
+popt
+
+REPEAT :nSteps
+[
+  FD :chord
+  pusht
+  _stroke
+  popt
+  LT :stepAng
+]
+END
+
+TO _FD.stroke :dist
+; HELP: straight line, with stroke
+; USAGE: _FD.stroke :dist
+; :dist is an integer (blocks)
+
+repeat :dist
+[
+  FD 1
+  pusht
+  _stroke
+  popt
+]
+
+END
+
+to _pathH
+; HELP: internal path for H
+
+slide.y 3
+
+rt 58
+_arcL 39 56
+lt 5
+; b
+_arcL 4 152
+lt 7
+; c
+_arcL 92 23
+lt 168
+; d
+_arcR 40 25
+rt 5
+_arcR 6 145
+rt 6
+; f
+_FD.stroke 9
+lt 6
+_arcL 4 90
+_FD.stroke 4
+
+END
+
+to _pathE
+; HELP: internal path for E
+
+lt 20
+_arcL 20 63
+lt 5
+_arcL 3 150
+rt 5
+_arcL 11 137
+rt 8
+
+END
+
+to _pathL
+; HELP: internal path for L
+
+lt 28
+; m
+_arcL 42 54
+lt 4
+; n
+_arcL 5 155
+lt 4
+_arcL 39 45
+_arcL 6 70
+_FD.stroke 2
+
+END
+
+to _pathO
+; HELP: internal path for O
+
+lt 15
+_arcL 13 58
+lt 5
+_FD.stroke 4
+_arcR 8 165
+_FD.stroke 1
+; z
+_arcR 10 89
+rt 5
+; a
+_arcR 7 96
+lt 8
+_FD.stroke 3
+; c
+_arcR 8 132
+_arcL 8 93
+
+END
+
+TO _drawHello
+; HELP: stitch together paths
+; USAGE: drawHello
+; draws in plane of T dir, view from T up
+
+_pathH
+_pathE
+_pathL
+_pathL
+_pathO
+
+END
+
+to demoHello
+; HELP: simple skywriting
+; USAGE: demoHello
+; starts from engine home
+; inspired by Susan Kare @ Apple circa 1984
+
+home
+tc .yellow
+pup 90
+slide.y 5
+
+_drawHello
+
+END
+
+TO easterEgg
+; HELP: a fun surprise
+; USAGE: easterEgg
+; intended to run from <h>hello</h>
+tc .red
+home
+RT 90
+type " up "
+home
+RT 90
+slide.y 1
+type "look"
+
+home
+troff
+pup 90
+fd 40
+lt 90
+fd 57
+rt 90
+pup 90
+bk 19
+
+tron
+tb "wool
+tc .white
+_drawHello
+END
+
+to hello [:name "world]
+; HELP: says hello
+; USAGE:
+; hello [ :name ]
+; :name is optional
+;   uses AlphaBlocks at engine home
+; stand on side engine faces you
+; tip: run <a>/lc undo</a> after
+
+home
+TRAILCOLOR .red
+tron
+
+if :name = "Steve"
+[
+  RT 90
+  easterEgg
+]
+else
+[
+  slide.y 1
+  RT 90
+  type "hello"
+  HOME
+  RT 90
+  type :name
+]
+
+END

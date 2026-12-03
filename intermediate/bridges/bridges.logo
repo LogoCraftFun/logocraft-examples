@@ -1,0 +1,118 @@
+; LogoCraft Library - Bridge Building helpers
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/geometry
+INCLUDE "examples/libs/shapes3D
+
+TO bridgeHints
+; HELP: construct arch bridge
+; <h>bridgeArc</h> between markers
+
+PRINT "hint: <h>bridgeHints</h>"
+
+END
+
+
+to _bridgeRailing :chord :width :height
+; HELP: bridge helper
+; USAGE: _bridgeRailing :chord :width :height
+; :chord blocks in T aiming direction
+; :width offset to left of second railing
+; :height place above, drawmode projects down
+
+tb "oak_fence
+drawmode .surface
+
+slide.y :height * 2
+PUSHTURTLE
+fd :chord
+POPTURTLE
+slide.l :width
+fd :chord
+drawmode .default
+
+END
+
+
+to bridgeArc :mark1 :mark2 :width :height
+; HELP: bridge helper
+; USAGE:
+; <a>bridgeArc</a> :mark1 :mark2 :width :height
+; :mark1 :mark2 place named markers
+; :width of bridge
+; :height gentle arc of :height above chord
+; NOTES:
+;   markers on opposite sides of river
+;   :mark2 must be South or East of :mark1
+;   starts at :mark1, length even with :mark2
+;   builds on main axis between markers 
+
+LOCAL :vect :outset :offset :chord :axis :radius :theta
+
+make :vect VECT2 :mark1 :mark2
+make :outset 0
+make :offset 0
+MAKE :chord 0
+
+make :axis VEC_DOMINANT_AXIS :vect
+if OR (:axis = "xplus") (:axis = "xminus")
+[
+  make :chord :outset * 2 + :vect.dx
+]
+if OR (:axis = "zplus") (:axis = "zminus")
+[
+  make :chord :outset * 2 + :vect.dz
+]
+
+print .debug word "V = " :vect
+print .debug word "CHORD = " :chord
+
+home :mark1
+
+SETORIENT :axis
+SLIDE.R :offset
+SLIDE.BK :outset
+
+PUSHTURTLE
+
+make :radius chord2radius :chord :height
+make :theta arcAng :chord :radius
+
+PUP :theta
+RRT 90
+TB "stone_bricks
+tron
+
+print .debug word "R = " :radius
+print .debug word "theta = " :theta
+ARCBAND :radius 2 * :theta 0 :width
+
+POPTURTLE
+PUSHTURTLE
+print .debug word "CHORD = " :chord
+_bridgeRailing :chord :width - 1 :height
+POPTURTLE
+
+end
+
+
+TO bridgeTest :ref
+; HELP: test bridge construction
+; USAGE: bridgeTest :ref
+; :ref is named marker at one end
+; NOTES:
+; wraps arcband 60 180 0 4
+; bridge arcs in T dir
+
+home :ref
+; tune offset from marker
+slide.z -6.0
+slide.y -3
+slide.x 2
+tb "stone_bricks
+tron
+pup 90
+rlt 90
+arcband 60 180 0 4
+END

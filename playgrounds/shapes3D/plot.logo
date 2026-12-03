@@ -1,0 +1,59 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+
+TO plotx :y
+
+pup 90
+troff
+fd :y
+tron
+pusht
+draw2 "lastPoint"
+popt
+
+END
+
+
+to demoPlot
+
+make :tempPt "lastPoint"
+
+tc .yellow
+MARKTURTLE :tempPt
+
+slide.bk 1
+
+for :x [ 1 9 1 ]
+[
+make :x :x / 3
+make :t1 POWER :x 2
+; make :y :t1 * 3
+make :y :t1 + 2
+
+troff
+fd 1
+pusht
+plotx :y
+MARKTURTLE :tempPt
+popt
+
+]
+
+END
+
+to demoLathe
+home
+slide.y 4
+; pup 45
+
+repeat 72
+[
+	pusht
+	demoPlot
+	popt
+	rt 5
+]
+
+END

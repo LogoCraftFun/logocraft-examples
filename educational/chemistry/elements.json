@@ -1,0 +1,59 @@
+{
+  "H": {
+    "name": "Hydrogen",
+    "symbol": "H",
+    "block" : "white_wool",
+    "radius": 53,
+    "weight": 1.008
+  },
+  "C": {
+    "name": "Carbon",
+    "symbol": "C",
+    "block" : "black_wool",
+    "radius": 67,
+    "weight": 12.011
+  },
+  "N": {
+    "name": "Nitrogen",
+    "symbol": "N",
+    "block" : "blue_wool",
+    "radius": 56,
+    "weight": 14.007
+  },
+  "O": {
+    "name": "Oxygen",
+    "symbol": "O",
+    "block" : "red_wool",
+    "radius": 48,
+    "weight": 15.999
+  },
+  "Na": {
+    "name": "Sodium",
+    "symbol": "Na",
+    "block" : "purple_wool",
+    "radius": 190,
+    "weight": 22.990
+  },
+  "P": {
+    "name": "Phosphorus",
+    "symbol": "P",
+    "block" : "orange_wool",
+    "radius": 98,
+    "weight": 30.974
+  },
+  "S": {
+    "name": "Sulphur",
+    "symbol": "S",
+    "block" : "yellow_wool",
+    "radius": 88,
+    "weight": 32.06
+   },
+  "Cl": {
+    "name": "Clorine",
+    "symbol": "Cl",
+    "block" : "lime_wool",
+    "radius": 79,
+    "weight": 35.45
+  }
+
+}

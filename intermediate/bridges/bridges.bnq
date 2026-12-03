@@ -1,0 +1,9 @@
+; bridges
+INCLUDE "examples/intermediate/bridges
+
+TO main
+
+bridgeHints
+viaductHints
+
+END

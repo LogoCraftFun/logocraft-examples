@@ -1,0 +1,184 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+; Frisbee throw tests: the same throws, with the default physics
+; and with a tuned set, to measure how far and how much sideways
+; a disc goes. Our results are in the frisbee physics page of the
+; LogoCraft docs.
+
+TO ftHints
+; HELP: frisbee throw tests
+; Flat ground, clear for 100 blocks ahead.
+; Put the turtle 2 blocks above the ground, facing
+; down the range. Stand behind it.
+; <h>ftSetup</h> once: the event handlers
+; <h>ftAll</h> every throw, one after another
+; <h>ftOne</h> one throw, by number
+; <h>ftStop</h> stops a run partway; <h>ftAll</h> starts over
+; <h>ftCleanup</h> removes the handlers and the disc
+; Results print in chat, and ftAll saves them to
+; data/frisbee_tests.json
+PRINT "hint: <h>ftHints</h>"
+END
+
+TO ftSetup
+; HELP: register the test handlers
+ONEVENT "ENTITY.FRISBEE.COLLISION "_ftHit true
+ONEVENT "ENTITY.FRISBEE.AT_REST "_ftRest true
+ONEVENT "FTEST.NEXT "_ftNext true
+MAKE :ftAuto FALSE
+MAKE :ftResults []
+MAKE :ftName "none
+PRINT "frisbee tests ready: <a>/lc ftAll</a>"
+END
+
+TO ftStop
+; HELP: stop a run partway
+; /lc stop ends only the code running now; the next
+; test would still start when this disc stops.
+MAKE :ftAuto FALSE
+MAKE :ftQueue []
+IF MOBLIST.MEMBER? :ftName [ MOBREMOVE :ftName ]
+PRINT "frisbee tests stopped"
+END
+
+TO ftCleanup
+; HELP: remove the test handlers and the disc
+EVENTREMOVE "ENTITY.FRISBEE.COLLISION
+EVENTREMOVE "ENTITY.FRISBEE.AT_REST
+EVENTREMOVE "FTEST.NEXT
+IF MOBLIST.MEMBER? :ftName [ MOBREMOVE :ftName ]
+END
+
+TO _ftCases
+; HELP: the throws: speed, angle up, spin, physics set
+; Each case is thrown with a flat disc (spin axis up).
+; tuned is the set in _ftPhysics.
+OUTPUT [
+  { speed 0.7 angle 15 spin 0.5 set "default }
+  { speed 1.2 angle 15 spin 0.5 set "default }
+  { speed 2.0 angle 15 spin 0.5 set "default }
+  { speed 1.2 angle 15 spin 0.3 set "default }
+  { speed 1.2 angle 15 spin 0.9 set "default }
+  { speed 1.2 angle 15 spin -0.5 set "default }
+  { speed 0.7 angle 15 spin 0.5 set "tuned }
+  { speed 1.2 angle 15 spin 0.5 set "tuned }
+  { speed 2.0 angle 15 spin 0.5 set "tuned }
+  { speed 1.2 angle 15 spin 0.3 set "tuned }
+  { speed 1.2 angle 15 spin 0.9 set "tuned }
+  { speed 1.2 angle 15 spin -0.5 set "tuned }
+]
+END
+
+TO _ftPhysics :set
+; HELP: the physics DICT for a set
+IF :set = "tuned [
+  OUTPUT { mass 0.175 drag 0.08 lift 0.25 liftscale 0.2 magnus 0.20 magnusscale 0.4 }
+]
+OUTPUT { mass 0.175 drag 0.08 lift 0.15 liftscale 0.01 magnus 0.10 magnusscale 0.005 }
+END
+
+TO ftAll
+; HELP: run every throw, one after another
+; Each throw starts when the last disc stops.
+MAKE :ftAuto TRUE
+MAKE :ftResults []
+MAKE :ftQueue _ftCases
+MAKE :ftNum 0
+PRINT " # set     v   deg spin: lands (side)  stops (side)"
+_ftNext {}
+END
+
+TO ftOne :n
+; HELP: run one throw
+; :n  the throw's number, 1 to 12
+; EXAMPLES:
+;   ftOne 2
+MAKE :ftAuto FALSE
+MAKE :ftNum :n
+_ftThrow ITEM _ftCases :n
+END
+
+TO _ftNext :data
+; HELP: throw the next case, or finish
+IF NOT :ftAuto [ STOP ]
+IF EMPTY? :ftQueue [
+  MAKE :ftAuto FALSE
+  SAVEJSON :ftResults "frisbee_tests.json
+  PRINT "frisbee tests done: data/frisbee_tests.json"
+  STOP
+]
+MAKE :case FIRST :ftQueue
+MAKE :ftQueue BUTFIRST :ftQueue
+MAKE :ftNum :ftNum + 1
+_ftThrow :case
+END
+
+TO _ftThrow :case
+; HELP: spawn a fresh disc and throw it
+; A fresh disc each time: a thrown disc that has
+; already rested doesn't fire AT_REST again.
+MAKE :ftCase :case
+MAKE :ftStart POS_AT
+MAKE :ftLanded FALSE
+MAKE :ftLand :ftStart
+
+; level forward and right, for measuring
+MAKE :pitch PITCH
+SETPITCH 0
+MAKE :ftFwd VEC_FROM_HEADING 1
+RT 90
+MAKE :ftRight VEC_FROM_HEADING 1
+LT 90
+
+; the launch: up by the case's angle
+SETPITCH GET :case "angle
+MAKE :launch VEC_FROM_HEADING GET :case "speed
+SETPITCH :pitch
+
+MAKE :axis VEC 0 1 0
+MAKE :rate GET :case "spin
+MAKE :spin { axis :axis rate :rate }
+MAKE :feat { lift TRUE magnus TRUE precession TRUE }
+MAKE :phys _ftPhysics GET :case "set
+MAKE :opts { velocity :launch spin :spin features :feat physics :phys maxdist 0 }
+
+IF MOBLIST.MEMBER? :ftName [ MOBREMOVE :ftName ]
+; a new name each time, so a late event from the last one is ignored
+MAKE :ftName WORD "ftdisc :ftNum
+MOBSPAWN "frisbee :ftName :opts
+END
+
+TO _ftHit :data
+; HELP: remember where the disc first lands
+IF NOT (GET :data "entity) = :ftName [ STOP ]
+IF NOT :ftLanded [
+  IF (GET :data "type) = "ground [
+    MAKE :ftLanded TRUE
+    MAKE :ftLand GET :data "position
+  ]
+]
+END
+
+TO _ftRest :data
+; HELP: measure the throw, then start the next one
+IF NOT (GET :data "entity) = :ftName [ STOP ]
+MAKE :stop GET :data "position
+MAKE :toLand VEC_TO :ftStart :ftLand
+MAKE :toStop VEC_TO :ftStart :stop
+MAKE :land VEC_DOT :toLand :ftFwd
+MAKE :landSide VEC_DOT :toLand :ftRight
+MAKE :rest VEC_DOT :toStop :ftFwd
+MAKE :restSide VEC_DOT :toStop :ftRight
+
+MAKE :set GET :ftCase "set
+MAKE :speed GET :ftCase "speed
+MAKE :angle GET :ftCase "angle
+MAKE :spinRate GET :ftCase "spin
+PRINT FORMAT "%2d %-7s %.1f %d %4.1f: %5.1f (%+.1f)  %5.1f (%+.1f)" (LIST :ftNum :set :speed :angle :spinRate :land :landSide :rest :restSide)
+
+MAKE :r { set :set speed :speed angle :angle spin :spinRate lands :land lands_side :landSide stops :rest stops_side :restSide }
+MAKE :ftResults LPUT :ftResults :r
+IF :ftAuto [ EVENTQUEUE "FTEST.NEXT {} ]
+END

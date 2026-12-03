@@ -1,0 +1,6 @@
+; piano
+INCLUDE "examples/demos/piano
+
+TO main
+  pianoHints
+END

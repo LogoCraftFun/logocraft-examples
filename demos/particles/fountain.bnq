@@ -1,0 +1,7 @@
+; fountain
+INCLUDE "examples/demos/particles
+
+TO main
+  particleHints
+  setupFountain
+END

@@ -1,0 +1,133 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+
+TO sensorHints
+; HELP: redstone sensor blocks hints
+; <h>setupSensorEvents</h> event handling once for engine
+; <h>setupSensor</h> place redstone / sensors near engine
+; send msgs <h>sendRed</h> via logo
+; see redstone blocks react
+; when done
+; <h>cleanupSensorEvents</h> to de-register events
+; <h>cleanupSensor</h> remove blocks
+
+PRINT "hint: <h>sensorHints</h>"
+END
+
+TO setupSensorEvents
+; HELP: setup event handlers
+; <a>setupSensorEvents</a>
+
+PRINT "setup handlers for events"
+ONEVENT "REDSTONE.LEVER" "_handlePulse" true
+
+actionbar "redstone sensor blocks events ready!"
+
+END
+
+TO cleanupSensorEvents
+; HELP: remove event handlers
+; <a>cleanupSensorEvents</a>
+
+EVENTREMOVE "REDSTONE.LEVER"
+
+END
+
+TO _handlePulse :eventdata
+; HELP: event handler
+; USAGE: _handlePulse :event
+; :event - dictionary
+; update counter from redstone actions
+
+PRINT .debug :eventdata
+
+END
+
+
+TO sendRed :options
+; HELP: interact with redstone
+; USAGE: <a>sendRed :options</a>
+; :options - dictionary
+; { name type level }
+;   name - name of sensor (required)
+;   type - <c>pulse</c> (default) or <c>set</c>
+;   level - signal level to send, default 15
+; EXAMPLES:
+;   sendRed { name "piston" }
+;   sendRed { name "bell" , level 10 }
+;   sendRed { name "piston" , type "set" , level 10 }
+;   sendRed { name "lamp" , type "set" , level 10 }
+
+make :sensorName :options.GET "name"
+make :msgType :options.GET "type" "pulse"
+make :signal :options.GET "level" 15
+
+if :msgType = "set"
+[
+  REDSTONESET :sensorName :signal
+]
+ELSE
+[
+  REDSTONEPULSE :sensorName :signal
+]
+
+END
+
+TO setupSensor
+; HELP: initialize redstone blocks
+; USAGE:
+; <a>setupSensor</a>
+
+home
+troff
+slide.x -5
+slide.y -1
+pushturtle
+rt 90
+REFPLACE .sensor "lamp" fd 1
+BLOCKPLACE "redstone_lamp" POS_AT
+popturtle
+fd 2
+pushturtle
+rt 90
+REFPLACE .sensor "piston" fd 1
+BLOCKPLACE "piston" POS_AT
+popturtle
+fd 2
+pushturtle
+rt 90
+REFPLACE .sensor "bell" fd 1
+BLOCKPLACE "bell" POS_AT
+popturtle
+fd 2
+pushturtle
+rt 90
+REFPLACE .sensor "lever" fd 1
+pdn 90  ; make sure lever placed on ground!
+BLOCKPLACE "lever" POS_AT
+popturtle
+
+
+END
+
+TO cleanupSensor
+; HELP: remove redstone blocks
+; USAGE:
+; <a>cleanupSensor</a>
+
+home
+tron
+slide.x -5
+slide.y -1
+DRAWMODE .break
+PUSHTURTLE
+FD 8
+POPTURTLE
+slide.x 1
+FD 8
+DRAWMODE .default
+
+
+END

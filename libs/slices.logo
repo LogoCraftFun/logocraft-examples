@@ -1,0 +1,145 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes2D
+
+; slices are cross-sections of a 3D body
+; used by extrude functions, within a loop tracing a path
+; current assumption is that slices will orient along x or z axis
+; for cleanest effect on blocks, to avoid gaps
+; another option is align perpendicular to path
+; but this may require finer steps (higher resolution) along path
+; in order to resolve block gaps issue
+; trade off is speed, and likely duplication, place at same block position
+; slices may cut (air), or fill with TB
+; so be aware b4 using SPT .fill or PING
+
+to planeslice :size
+; HELP: extrude delegate
+; USAGE:
+; planeslice :size
+; :size
+; makes a 4x cross, :size from T@center
+
+pushturtle
+pup 90
+slide.bk :size / 2
+slide.r :size / 2
+sheet :size :size
+popturtle
+
+; repeat 4
+; [
+;	pushturtle
+;	pup 90
+;	FD :size
+;	popturtle
+;	RRT 90
+; ]
+END
+
+to rotateslice :size [ :reps 18 ]
+; HELP: extrude delegate
+; USAGE:
+; rotateslice :size
+; :size - radius from T@center
+; default makes 18x rays circle
+
+; make :reps 36
+make :angle 360 / :reps
+repeat :reps
+[
+	pushturtle
+	pup 90
+	FD :size
+	popturtle
+	RRT :angle
+]
+END
+
+TO simpleSlice :placeTorch [ :addCribbing false ]
+; HELP: carve tunnel helper
+; USAGE:
+; simple :placeTorch
+; :placeTorch boolean place torch on wall?
+; :addCribbing boolean (optional) shore up ceiling?
+; slice is 3x3, normal to T dir @ center
+; assume outer scope manages push/pop
+
+pup 90
+if :addCribbing
+[
+pushturtle
+tb "glass"
+troff
+slide.l 1
+slide.fd 2
+rt 90
+tron
+fd 2
+popturtle
+]
+tb "air
+tron
+rt 90
+fd 1
+lt 90
+slide.BK 1
+; now at lower right corner of 3x3
+repeat 4
+[
+  fd 2
+  lt 90
+]
+slide.FD 1
+
+if :placeTorch
+[
+DRAWMODE .place
+; pdn 90
+rt 90
+tb "torch
+fd 0.4
+tb "air
+DRAWMODE .default
+]
+
+END
+
+to _axisSnap :heading
+; HELP: helper, which axis for xsection?
+; USAGE:
+; _axisSnap :heading
+; :heading from T at tangent of arc
+; RETURNS:
+; LIST of axis to snap to, one or two
+; NOTES:
+; can return two, allows overlap near 45 deg
+; use MEMBER? in caller
+; poss improvement, in caller, if both set,
+; do slice at perpendicular to T aim (tangent)
+
+LOCAL :snapAxes
+make :snapAxes LIST [ ]
+make :overlap 10
+
+if AND ( :heading > ( 135 - :overlap ) ) ( :heading < ( 225 + :overlap ) )
+[
+	MAKE :snapAxes :snapAxes.LPUT .north
+]
+if OR ( :heading > ( 315 - :overlap ) ) ( :heading < ( 45 + :overlap ) )
+[
+	MAKE :snapAxes :snapAxes.LPUT .north
+]
+if AND ( :heading > (  225 - :overlap ) ) ( :heading < ( 315 + :overlap ) )
+[
+	MAKE :snapAxes :snapAxes.LPUT .east
+]
+if AND ( :heading < ( 135 + :overlap ) ) ( :heading > ( 45 - :overlap ) )
+[
+	MAKE :snapAxes :snapAxes.LPUT .east
+]
+
+OUTPUT :snapAxes
+end

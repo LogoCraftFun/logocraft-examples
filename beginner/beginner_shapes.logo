@@ -1,0 +1,147 @@
+; LogoCraft Library - Beginner Shapes
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+; simple Logo procedures for drawing starter shapes
+; be sure to copy "hello.book" into a Book/Quill and place it in engine
+
+INCLUDE "examples/libs/shapes2D
+
+TO shapeHints
+; HELP: fun with shapes
+;
+; EXAMPLES:
+;   star 15
+;   demoflower
+
+PRINT "hint: <h>shapeHints</h>"
+
+END
+
+TO star :size
+; HELP: simple 5 point star
+;
+; USAGE:
+; star :size
+; :size between points
+;
+; starts at T direction
+
+REPEAT 5
+[
+  FD :size
+  RT 144
+]
+END
+
+to spiral :reps :size :angle
+; HELP: make a spiral
+; USAGE:
+; spiral :reps :size :angle
+; starts in T direction, turns to right
+;
+; EXAMPLES:
+;   spiral 15 3 60
+
+REPEAT :reps [
+  FD :size
+  RT :angle
+  MAKE :size :size + 1
+]
+END
+
+TO spiro :size :reps
+; HELP: classic spirograph
+; USAGE:
+; spiro :size :reps
+;   :size of loop to repeat
+;   :reps - number of loops
+; starts in T direction, turns to right
+;
+; EXAMPLES:
+;   spiro 8 12
+;   spiro 6 6
+
+SLIDE.Y 5
+TRAILCOLOR .purple
+REPEAT :reps
+[
+  poly 18 :size
+  RT 360 / :reps
+]
+END
+
+
+TO _leaf :radius :angle
+; HELP: helper for flower
+
+TRAILCOLOR .green
+SLIDE.L 1
+MAKE :theta :angle / 2
+PUSHTURTLE    ; push (save) T location on stack
+LT 45 + :theta
+arc :radius :angle
+POPTURTLE     ; pop (retrieve) last T location
+LT 45 - :theta
+RRT 180
+arc :radius :angle
+
+END
+
+TO _leafBase :radius
+; HELP: helper for flower
+
+TRAILCOLOR .green
+REPEAT 4
+[
+  PUSHTURTLE
+  _leaf :radius  90
+  POPTURTLE
+  RRT 90
+]
+
+END
+
+TO flower :radius :nSides :size
+; HELP: flower with poly petals
+; USAGE:
+; flower :radius :nSides :size
+;   :radius - of petals
+;   :nSides - faces of petal poly
+;   :size - height of flower
+; stem starts at T direction, aim up!
+;
+; EXAMPLES:
+;   flower 12 8 15
+
+TC .green
+TRAILBLOCK "wool"
+FD :size * 0.2
+
+PUSHT
+_leafBase :radius / 2
+POPT
+FD :size
+TC .yellow
+
+REPEAT :nSides
+[
+  PUSHT
+  poly :radius / 4 :nSides
+  POPT
+  RRT 360 / :nSides
+]
+
+END
+
+TO demoFlower
+; HELP: example flower
+; draws right above engine
+; try <a>demoFlower</a>
+
+HOME
+SLIDE.Y 5
+PUP 90
+
+flower 12 8 15
+
+END

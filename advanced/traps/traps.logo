@@ -1,0 +1,124 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes2D
+INCLUDE "examples/libs/shapes3D
+
+TO trapsHints
+; HELP: demo crafty trap
+;
+; NOTES:
+; place/name marker "bait" at center of trap
+; run "main" in engine to setup trap
+; stepping on the plate runs handlePulse
+; trips the trap w/dome and breakaway floor
+; can undo, but run <a>setupSentry</a> to reset
+
+PRINT "hint: <h>trapsHints</h>"
+
+END
+
+to setupSentry
+; HELP: setup event handler
+; USAGE: <a>setupSentry</a>
+; name must match marker name
+; places/names redstone sensor "sentry" next
+; places pressure plate adjacent to sensor
+home "bait"
+slide.r 1
+slide.y -1
+REFPLACE .sensor "sentry"
+slide.bk 1
+slide.y 1
+BLOCKPLACE "oak_pressure_plate" POS_AT
+ONEVENT "REDSTONE.SENTRY" "_handlePulse" true
+PROPSET "trapSprung" false
+
+END
+
+to cleanupSentry
+; HELP: remove event handler
+; USAGE: <a>cleanupSentry</a>
+EVENTREMOVE "REDSTONE.SENTRY"
+
+END
+
+
+to _trapDome :r
+; HELP: spring a trap
+; USAGE: trapDome :r
+; dome 5 is good for trap
+
+tb "obsidian
+dome :r 18 false
+fill2d { maxdist :r , stop .current }
+
+end
+
+
+to _lavaTrap :marker :size :delay
+; HELP: demo crafty trap
+; spring the trap, upon event
+; USAGE: _lavaTrap :marker :size :delay
+; :marker name of marker placed at center
+; :size blocks of square sheet
+; :delay ticks per block break
+
+home :marker
+
+slide.bk :size / 2
+slide.fd 1
+slide.r :size / 2
+slide.l 1
+
+slide.y -1
+tron
+
+pushturtle
+
+pushturtle
+tb "glass
+sheet :size :size
+popturtle
+
+repeat :size - 1
+[
+	slide.y -1
+	tb "air
+	pushturtle
+	sheet :size :size
+	popturtle
+]
+slide.y - 1
+tb "lava
+sheet :size :size
+popturtle
+
+sleep 20
+
+_sheetSpiralBreak :size :delay
+
+end
+
+
+TO _handlePulse :eventdata
+; HELP: handle trigger event
+; spring the trap
+
+make :sprung PROP "trapSprung"
+if NOT :sprung
+[
+PROPSET "trapSprung" true
+home "bait
+pup 90
+_trapDome 5
+_lavaTrap "bait 8 5
+]
+else
+[
+PRINT "already sprung"
+]
+
+
+END

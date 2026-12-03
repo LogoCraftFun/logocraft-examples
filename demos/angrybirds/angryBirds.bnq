@@ -1,0 +1,8 @@
+; angrybirds
+INCLUDE "examples/demos/angrybirds
+
+TO main
+
+birdsHints
+
+END

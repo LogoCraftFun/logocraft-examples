@@ -1,0 +1,203 @@
+; LogoCraft Demo - Chemistry Basics
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+;
+
+INCLUDE "examples/libs/typeText
+INCLUDE "examples/libs/lathe
+
+TO chemistryHints
+; HELP: chemistry demos
+; see <h>demoElement</h>
+; optional <h>setupChemistry</h>
+; NOTES:
+;   reads elements.json from this folder
+; EXAMPLES:
+;   demoElement "O"
+;   demoWater 8
+;   demoAmmonia 10
+;   demoPropane 12
+
+PRINT "hint: <h>chemistryHints</h>"
+
+END
+
+TO setupChemistry
+; HELP: setup scale factor
+; USAGE: <a>setupChemistry</a>
+PROPSET "atomScale" 0.05
+
+END
+
+to _sphereCenter :radius :nSides
+; HELP: helper for drawing atoms
+
+make :theta 360 / :nSides
+; make :h :radius * COS :theta / 2
+make :b :radius * SIN :theta / 2
+
+; backup :h from center to quadrant/tangent
+make :sideLen 2 * :b
+make :sweep 10
+make :nSides 8
+
+SLIDE.BK :radius
+lathePoly :sweep :sideLen :nSides
+
+END
+
+to _simpleAtom :element
+; HELP: draw given atom
+; USAGE:
+; _simpleAtom :element
+; :element is DICT (from json file)
+
+make :radius GET :element "radius"
+make :blockName GET :element "block"
+
+; use radius and scale to calc :sideLen
+make :scale PROP "atomScale" 0.05
+make :newRad :radius * :scale
+
+tb :blockName
+_sphereCenter :newRad 8
+
+END
+
+TO demoElement :symbol
+; HELP: lookup from json and draw element
+; USAGE:
+; demoElement :symbol
+; :symbol is DICT key (from json file)
+; EXAMPLES:
+;   demoElement "N"
+;   demoElement "O"
+;   demoElement "C"
+
+MAKE :elements LOADJSON "examples/educational/chemistry/elements
+IF :elements.EMPTY?
+[
+  PRINT .error "No elements loaded!"
+]
+
+PRINT .debug KEYS :elements
+make :atom GET :elements :symbol
+make :name GET :atom "name"
+
+home
+type :name
+home
+slide.y 15
+pup 90
+_simpleAtom :atom
+
+END
+
+to _drawBond :length
+; HELP: helper for drawing molecules
+
+tb "wool
+tc .light_gray
+FD :length
+END
+
+to _drawDoubleBond :length
+; HELP: helper for drawing molecules
+
+make :scale PROP "atomScale" 0.05
+make :offset 40 * :scale
+
+PUSHT
+slide.R :offset
+_drawBond :length
+POPT
+slide.L :offset
+_drawBond :length
+
+END
+
+to demoWater :length
+; HELP: draw H2O molecule
+; USAGE:
+; demoWater :length
+; :length is bond separation
+; EXAMPLES:
+;   demoWater 8
+
+make :elements LOADJSON "examples/educational/chemistry/elements
+make :oxy GET :elements "o"
+make :hyd GET :elements "h"
+
+home
+slide.y 15
+pup 90
+PUSHT
+_simpleAtom :oxy
+POPT
+PUSHT
+RT 60
+_drawBond :length
+_simpleAtom :hyd
+POPT
+LT 60
+_drawBond :length
+_simpleAtom :hyd
+
+END
+
+to demoPropane :length
+; HELP: draw Propane molecule
+; USAGE:
+; demoPropane :length
+; :length is bond separation
+; EXAMPLES:
+;   demoPropane 8
+
+make :elements LOADJSON "examples/educational/chemistry/elements
+make :carb GET :elements "c"
+make :hyd GET :elements "h"
+
+home
+slide.y 15
+pup 90
+PUSHT
+_simpleAtom :carb
+POPT
+
+PDN 90
+REPEAT 3
+[
+PUSHT
+PUP 30
+_drawBond :length
+_simpleAtom :hyd
+POPT
+LT 120
+]
+
+END
+
+
+to demoAmmonia :length
+make :elements LOADJSON "examples/educational/chemistry/elements
+make :nitro GET :elements "N"
+make :hyd GET :elements "h"
+
+home
+slide.y 15
+pup 90
+PUSHT
+_simpleAtom :nitro
+POPT
+
+PDN 90
+REPEAT 3
+[
+PUSHT
+_drawBond :length
+_simpleAtom :hyd
+POPT
+LT 120
+]
+
+END

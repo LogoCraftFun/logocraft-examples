@@ -1,0 +1,255 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+; Marble tests, in two parts:
+; - throws on flat ground: how far a marble flies, how often it
+;   touches the ground, where it stops
+; - drops onto one pin (an end rod), with jitter 0, 0.1 and 0.2:
+;   which way it falls off, or whether it stays on the pin
+; Our results are in the marble physics page of the LogoCraft docs.
+
+TO mtHints
+; HELP: marble tests
+; Flat ground, clear for 60 blocks ahead.
+; Put the turtle 2 blocks above the ground, facing
+; down the range. Stand behind it.
+; <h>mtSetup</h> once: the handlers and the pin
+; <h>mtAll</h> every throw and drop, one after another
+; <h>mtOne</h> one test, by number
+; <h>mtStop</h> stops a run partway; <h>mtAll</h> starts over
+; <h>mtCleanup</h> removes the handlers, marble and pin
+; The pin is an end rod 4 blocks ahead and 3 to the
+; left, at turtle height, lying across the range,
+; on the side of a stone block.
+; Keep mobs off the range: a throw that hits one
+; is marked "hit entity".
+; Results print in chat, and mtAll saves them to
+; data/marble_tests.json
+PRINT "hint: <h>mtHints</h>"
+END
+
+TO mtSetup
+; HELP: register the test handlers and place the pin
+ONEVENT "ENTITY.MARBLE.COLLISION "_mtHit true
+ONEVENT "ENTITY.MARBLE.AT_REST "_mtRest true
+ONEVENT "MTEST.NEXT "_mtNext true
+MAKE :mtAuto FALSE
+MAKE :mtResults []
+MAKE :mtName "none
+_mtPlacePin
+PRINT "marble tests ready: <a>/lc mtAll</a>"
+END
+
+TO _mtPlacePin
+; HELP: an end rod 4 ahead and 3 left, lying across the range
+; To the left, so the throws don't hit it. The rod sticks
+; out level from a stone block on its right.
+PUSHT
+troff
+FD 4
+LT 90
+FD 3
+RT 90
+MAKE :mtPin POS_AT
+RT 90
+; a support block on the right, for the rod to stand out from
+MAKE :right VEC_FROM_HEADING 1
+MAKE :mtSupport POS_TRANSLATE :mtPin :right
+BLOCKPLACE "stone :mtSupport
+; .place puts the rod on the face the turtle aims at,
+; so it sticks out level, back toward the turtle
+sdm .place
+TB "end_rod
+tron
+fd 0.4
+troff
+bk 0.4
+POPT
+END
+
+TO mtStop
+; HELP: stop a run partway
+; /lc stop ends only the code running now; the next
+; test would still start when this marble stops.
+MAKE :mtAuto FALSE
+MAKE :mtQueue []
+IF MOBLIST.MEMBER? :mtName [ MOBREMOVE :mtName ]
+PRINT "marble tests stopped"
+END
+
+TO mtCleanup
+; HELP: remove the handlers, the marble and the pin
+EVENTREMOVE "ENTITY.MARBLE.COLLISION
+EVENTREMOVE "ENTITY.MARBLE.AT_REST
+EVENTREMOVE "MTEST.NEXT
+IF MOBLIST.MEMBER? :mtName [ MOBREMOVE :mtName ]
+BLOCKBREAK :mtPin
+BLOCKBREAK :mtSupport
+END
+
+TO _mtCases
+; HELP: the tests
+; throws: speed, angle up, restitution, friction
+; drops: 10 each at jitter 0, 0.1, 0.2
+MAKE :cases [
+  { kind "throw speed 0.5 angle 30 restitution 0.7 friction 0.05 }
+  { kind "throw speed 1.0 angle 30 restitution 0.7 friction 0.05 }
+  { kind "throw speed 1.5 angle 30 restitution 0.7 friction 0.05 }
+  { kind "throw speed 1.0 angle 30 restitution 0.5 friction 0.05 }
+  { kind "throw speed 1.0 angle 30 restitution 0.9 friction 0.05 }
+  { kind "throw speed 1.0 angle 30 restitution 0.7 friction 0.01 }
+  { kind "throw speed 1.0 angle 30 restitution 0.7 friction 0.2 }
+]
+FOREACH :j [ 0 0.1 0.2 ] [
+  REPEAT 10 [
+    MAKE :d { kind "drop jitter :j }
+    MAKE :cases LPUT :cases :d
+  ]
+]
+OUTPUT :cases
+END
+
+TO mtAll
+; HELP: run every test, one after another
+; Each starts when the last marble stops.
+MAKE :mtAuto TRUE
+MAKE :mtResults []
+MAKE :mtQueue _mtCases
+MAKE :mtNum 0
+PRINT "throws:  # v   deg  rest fric: lands hits stops (last hit speed)"
+PRINT "drops:   # jitter: ahead/behind/pin (offset)"
+_mtNext {}
+END
+
+TO mtOne :n
+; HELP: run one test
+; :n  the test's number: 1 to 7 throws, 8 to 37 drops
+; EXAMPLES:
+;   mtOne 2
+MAKE :mtAuto FALSE
+MAKE :mtNum :n
+_mtRun ITEM _mtCases :n
+END
+
+TO _mtNext :data
+; HELP: run the next test, or finish
+IF NOT :mtAuto [ STOP ]
+IF EMPTY? :mtQueue [
+  MAKE :mtAuto FALSE
+  SAVEJSON :mtResults "marble_tests.json
+  _mtSummary
+  PRINT "marble tests done: data/marble_tests.json"
+  STOP
+]
+MAKE :case FIRST :mtQueue
+MAKE :mtQueue BUTFIRST :mtQueue
+MAKE :mtNum :mtNum + 1
+_mtRun :case
+END
+
+TO _mtRun :case
+; HELP: spawn a fresh marble for a throw or a drop
+; A fresh marble each time: one that has already
+; rested doesn't fire AT_REST again.
+MAKE :mtCase :case
+MAKE :mtHits 0
+MAKE :mtLastSpeed 0
+MAKE :mtEntity FALSE
+
+; level forward, for measuring
+MAKE :pitch PITCH
+SETPITCH 0
+MAKE :mtFwd VEC_FROM_HEADING 1
+
+IF MOBLIST.MEMBER? :mtName [ MOBREMOVE :mtName ]
+; a new name each time, so a late event from the last one is ignored
+MAKE :mtName WORD "mtmarble :mtNum
+IF (GET :case "kind) = "drop [
+  SETPITCH :pitch
+  MAKE :mtStart :mtPin
+  MAKE :mtLand :mtPin
+  MAKE :jit GET :case "jitter
+  MAKE :at POS_TRANSLATE :mtPin VEC 0 3 0
+  MAKE :opts { size 2 jitter :jit maxdist 0 }
+  MOBSPAWN "marble :mtName :at :opts
+  STOP
+]
+
+MAKE :mtStart POS_AT
+MAKE :mtLand :mtStart
+SETPITCH GET :case "angle
+MAKE :launch VEC_FROM_HEADING GET :case "speed
+SETPITCH :pitch
+MAKE :rest GET :case "restitution
+MAKE :fric GET :case "friction
+MAKE :opts { velocity :launch restitution :rest friction :fric maxdist 0 }
+MOBSPAWN "marble :mtName :opts
+END
+
+TO _mtHit :data
+; HELP: count ground touches; remember the first
+IF NOT (GET :data "entity) = :mtName [ STOP ]
+IF (GET :data "type) = "entity [ MAKE :mtEntity TRUE ]
+IF (GET :data "type) = "ground [
+  IF :mtHits = 0 [ MAKE :mtLand GET :data "position ]
+  MAKE :mtHits :mtHits + 1
+  MAKE :mtLastSpeed VEC_LENGTH GET :data "velocity
+]
+END
+
+TO _mtRest :data
+; HELP: measure the test, then start the next one
+IF NOT (GET :data "entity) = :mtName [ STOP ]
+MAKE :stop GET :data "position
+MAKE :toLand VEC_TO :mtStart :mtLand
+MAKE :toStop VEC_TO :mtStart :stop
+MAKE :land VEC_DOT :toLand :mtFwd
+MAKE :far VEC_DOT :toStop :mtFwd
+
+IF (GET :mtCase "kind) = "drop [ _mtDropResult STOP ]
+
+MAKE :speed GET :mtCase "speed
+MAKE :angle GET :mtCase "angle
+MAKE :rest GET :mtCase "restitution
+MAKE :fric GET :mtCase "friction
+PRINT FORMAT "%2d %.1f %2d %4.2f %4.2f: %5.1f %3d %6.1f (%.3f)" (LIST :mtNum :speed :angle :rest :fric :land :mtHits :far :mtLastSpeed)
+IF :mtEntity [ PRINT "   hit entity: rerun this one" ]
+MAKE :r { kind "throw speed :speed angle :angle restitution :rest friction :fric lands :land hits :mtHits stops :far last_hit_speed :mtLastSpeed hit_entity :mtEntity }
+MAKE :mtResults LPUT :mtResults :r
+IF :mtAuto [ EVENTQUEUE "MTEST.NEXT {} ]
+END
+
+TO _mtDropResult
+; HELP: a drop: which way it fell off the pin
+MAKE :jit GET :mtCase "jitter
+MAKE :way "pin
+IF :mtHits > 0 [
+  MAKE :way "behind
+  IF :land > 0 [ MAKE :way "ahead ]
+]
+PRINT FORMAT "%2d %.1f: %s (%+.1f)" (LIST :mtNum :jit :way :land)
+IF :mtEntity [ PRINT "   hit entity: rerun this one" ]
+MAKE :r { kind "drop jitter :jit way :way lands :land stops :far hit_entity :mtEntity }
+MAKE :mtResults LPUT :mtResults :r
+IF :mtAuto [ EVENTQUEUE "MTEST.NEXT {} ]
+END
+
+TO _mtSummary
+; HELP: print the drop counts for each jitter
+FOREACH :j [ 0 0.1 0.2 ] [
+  MAKE :ahead 0
+  MAKE :behind 0
+  MAKE :onpin 0
+  FOREACH :r :mtResults [
+    IF (GET :r "kind) = "drop [
+      IF (GET :r "jitter) = :j [
+        IF (GET :r "way) = "ahead [ MAKE :ahead :ahead + 1 ]
+        IF (GET :r "way) = "behind [ MAKE :behind :behind + 1 ]
+        IF (GET :r "way) = "pin [ MAKE :onpin :onpin + 1 ]
+      ]
+    ]
+  ]
+  PRINT FORMAT "jitter %.1f: %d ahead, %d behind, %d stayed on the pin" (LIST :j :ahead :behind :onpin)
+]
+END

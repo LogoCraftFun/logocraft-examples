@@ -1,0 +1,11 @@
+; gauss
+INCLUDE "examples/educational/gauss
+
+TO main
+setupGaussEvents
+hints
+END
+TO hints
+gaussHints
+galtonHints
+END

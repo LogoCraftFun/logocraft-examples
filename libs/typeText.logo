@@ -1,0 +1,33 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+
+TO typeA :char
+; HELP: place a single AlphaBlock character
+; USAGE:
+;   typeA :char
+; :char - single character to place (letter, digit, symbol)
+; NOTES:
+;   turtle must be trail-on; advances FD by 1 block after placing
+
+TRAILALPHA :char
+FD 0.4
+SLIDE.FD 0.6
+END
+
+
+TO type :string
+; HELP: place a string as a row of AlphaBlocks
+; USAGE:
+;   type :string
+; :string - text to render in-world
+; NOTES:
+;   calls typeA for each character; turtle starts at left of first char
+;   set trail block and trail-on before calling
+
+FOREACH :c :string
+[
+  typeA :c
+]
+END

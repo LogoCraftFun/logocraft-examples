@@ -1,0 +1,219 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/shapes2D
+
+TO RHR
+; HELP: Right Hand Rule — orientation convention used by this library
+; NOTES:
+;   Point right-hand fingers in the primary drawing direction (FD).
+;   Thumb points in the width/extrusion direction.
+;   Most procedures in this file follow RHR for starting position.
+END
+
+
+TO arcband :radius :deg :rollAng :width
+; HELP: draw a curved band (arc with width) — used for arches and dams
+; USAGE:
+; arcband :radius :deg :rollAng :width
+; :radius  - radius of the arc centerline
+; :deg     - degrees of arc to sweep
+; :rollAng - rotation of the strip: 0=down, negative=outside, positive=inside
+; :width   - thickness of the band; negative value uses PING to ground
+; NOTES:
+;   Right Hand Rule: turtle starts at near right corner, facing along arc
+;   step size auto-adjusts for small radii to avoid gaps
+
+LOCAL :circum :step :chord :nSteps :dAngle :usePing :info
+make :circum :pi * 2 * :radius
+make :step :circum / 360
+make :chord :radius * 0.0175
+make :nSteps :deg
+make :dAngle 1
+
+IF :step < 1
+[
+  make :chord :chord * 2
+  make :nSteps :deg / 2
+  make :dAngle 2
+]
+
+make :usePing false
+IF :width < 0
+[
+  make :usePing true
+]
+
+TROFF
+BK :chord
+REPEAT ROUND :nSteps
+[
+  TROFF
+  FD :chord
+  TRON
+  PUSHTURTLE
+  RLT 90 + :rollAng
+  IF :usePing = true
+  [
+    if PING > 0
+    [
+    make :width PING
+    ]
+    ELSE
+    [
+    make :info PINGINFO
+    make :width :info.GET "maxdist
+    ]
+  ]
+  sheet :width :chord
+  POPTURTLE
+  RT :dAngle
+]
+END
+
+
+TO slab :width :dist :height
+; HELP: draw a solid rectangular slab (extruded rectangle)
+; USAGE:
+;   slab :width :dist :height
+; :width  - number of blocks wide (to the left of turtle)
+; :dist   - length in turtle forward direction
+; :height - number of layers tall (in turtle up direction)
+; NOTES:
+;   Right Hand Rule applies; calls sheet for each horizontal layer
+
+SLIDE.BK 1
+REPEAT :height
+[
+  SLIDE.FD 1
+  PUSHTURTLE
+  PDN 90
+  sheet :width :dist
+  POPTURTLE
+]
+END
+
+
+TO conePoly :topH :radius :nSides :doFill
+; HELP: draw a cone using polygon cross-sections
+; USAGE:
+; conePoly :topH :radius :nSides :doFill
+; :topH    - height of the cone (slices in turtle FD direction)
+; :radius  - radius of the base polygon
+; :nSides  - number of sides on each cross-section polygon
+; :doFill  - "true" to fill each cross-section slice
+; NOTES:
+;   Right Hand Rule: turtle starts at center of the cone base, facing up
+;   radius decreases linearly from base to tip
+
+make :deltaR :radius / :topH
+make :sliceR :radius
+TROFF
+BK 1
+REPEAT :topH
+[
+  FD 1
+  PUSHTURTLE
+  PDN 90
+  TRON
+  POLYR :sliceR :nSides :doFill
+  TROFF
+  POPTURTLE
+  make :sliceR ( :sliceR - :deltaR )
+]
+END
+
+
+TO dome :radius :nSides :doFill
+; HELP: draw a dome using polygon cross-sections
+; USAGE:
+; dome :radius :nSides :doFill
+; :radius  - radius of the dome base
+; :nSides  - number of sides on each cross-section polygon
+; :doFill  - "true" to fill each cross-section slice (uses polyRFill)
+; NOTES:
+;   Right Hand Rule: turtle starts at center of the dome base, facing up
+;   slice radius follows a circular profile (r² - h²)
+;   use sphereC to build a full sphere
+
+make :height 0.5
+make :incr 0.5
+make :ptRefName "center.disk"
+make :r2 POWER :radius 2
+
+TROFF
+BK :incr
+WHILE ( :height < :radius )
+[
+  TROFF
+  FD :incr
+  PUSHTURTLE
+  PDN 90
+  TRON
+  make :h2 POWER :height 2
+  make :sliceR SQRT ( :r2 - :h2 )
+  IF :doFill = "true"
+  [
+    MARKTURTLE :ptRefName
+    polyRFill :sliceR :nSides :ptRefName
+  ]
+  ELSE
+  [
+    POLYR :sliceR :nSides false
+  ]
+  POPTURTLE
+  make :height ( :height + :incr )
+]
+END
+
+
+TO domeCut :radius :nSides
+; HELP: carve a dome-shaped cavity (cuts blocks instead of placing them)
+; USAGE:
+; domeCut :radius :nSides
+; :radius  - radius of the dome
+; :nSides  - number of sides on each cross-section polygon
+; NOTES:
+;   same profile as dome but uses DRAWMODE .cut
+;   turtle points down into the target volume
+
+make :height 0.5
+make :incr 0.5
+make :r2 POWER :radius 2
+TROFF
+BK 1
+WHILE ( :height < :radius )
+[
+  FD :incr
+  PUSHTURTLE
+  PDN 90
+  TRON
+  make :h2 POWER :height 2
+  make :sliceR SQRT ( :r2 - :h2 )
+  DRAWMODE .cut
+  POLYR :sliceR :nSides false
+  DRAWMODE .default
+  TROFF
+  POPTURTLE
+  make :height ( :height + :incr )
+]
+END
+
+
+TO sphereC :radius :nSides :doFill
+; HELP: draw a full sphere from two back-to-back domes
+; USAGE:
+;   sphereC :radius :nSides :doFill
+; :radius  - radius of the sphere
+; :nSides  - number of sides on each cross-section polygon
+; :doFill  - "true" to fill each cross-section slice
+; NOTES:
+;   turtle starts and ends at center; calls dome twice (up then down)
+
+PUSHTURTLE
+dome :radius :nSides :doFill
+POPTURTLE
+PDN 180
+dome :radius :nSides :doFill
+END

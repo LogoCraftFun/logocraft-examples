@@ -1,0 +1,164 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+; SimpleBall throw tests: the same throw with different speeds, angles,
+; bounce, friction and drag, to measure how far a ball flies, how often
+; it bounces and where it stops.
+; Our results are in the SimpleBall physics page of the LogoCraft docs.
+
+TO btHints
+; HELP: simpleball throw tests
+; Flat ground, clear for 100 blocks ahead.
+; Put the turtle 2 blocks above the ground, facing
+; down the range. Stand behind it.
+; <h>btSetup</h> once: the event handlers
+; <h>btAll</h> every throw, one after another
+; <h>btOne</h> one throw, by number
+; <h>btStop</h> stops a run partway; <h>btAll</h> starts over
+; <h>btCleanup</h> removes the handlers and the ball
+; Results print in chat, and btAll saves them to
+; data/ball_tests.json
+PRINT "hint: <h>btHints</h>"
+END
+
+TO btSetup
+; HELP: register the test handlers
+ONEVENT "ENTITY.SIMPLEBALL.COLLISION "_btHit true
+ONEVENT "ENTITY.SIMPLEBALL.AT_REST "_btRest true
+ONEVENT "BTEST.NEXT "_btNext true
+MAKE :btAuto FALSE
+MAKE :btResults []
+MAKE :btName "none
+PRINT "ball tests ready: <a>/lc btAll</a>"
+END
+
+TO btStop
+; HELP: stop a run partway
+; /lc stop ends only the code running now; the next
+; test would still start when this ball stops.
+MAKE :btAuto FALSE
+MAKE :btQueue []
+IF MOBLIST.MEMBER? :btName [ MOBREMOVE :btName ]
+PRINT "ball tests stopped"
+END
+
+TO btCleanup
+; HELP: remove the test handlers and the ball
+EVENTREMOVE "ENTITY.SIMPLEBALL.COLLISION
+EVENTREMOVE "ENTITY.SIMPLEBALL.AT_REST
+EVENTREMOVE "BTEST.NEXT
+IF MOBLIST.MEMBER? :btName [ MOBREMOVE :btName ]
+END
+
+TO _btCases
+; HELP: the throws
+; speed, angle up, restitution, friction, drag
+OUTPUT [
+  { speed 0.5 angle 30 restitution 0.7 friction 0.05 drag 0 }
+  { speed 1.0 angle 30 restitution 0.7 friction 0.05 drag 0 }
+  { speed 1.5 angle 30 restitution 0.7 friction 0.05 drag 0 }
+  { speed 1.0 angle 60 restitution 0.7 friction 0.05 drag 0 }
+  { speed 1.0 angle 30 restitution 0.5 friction 0.05 drag 0 }
+  { speed 1.0 angle 30 restitution 0.9 friction 0.05 drag 0 }
+  { speed 1.0 angle 30 restitution 0.7 friction 0.01 drag 0 }
+  { speed 1.0 angle 30 restitution 0.7 friction 0.2 drag 0 }
+  { speed 1.0 angle 30 restitution 0.7 friction 0.05 drag 0.02 }
+  { speed 1.0 angle 30 restitution 0.7 friction 0.05 drag 0.05 }
+]
+END
+
+TO btAll
+; HELP: run every throw, one after another
+; Each throw starts when the last ball stops.
+MAKE :btAuto TRUE
+MAKE :btResults []
+MAKE :btQueue _btCases
+MAKE :btNum 0
+PRINT " # v   deg  rest fric drag: lands bounces stops"
+_btNext {}
+END
+
+TO btOne :n
+; HELP: run one throw
+; :n  the throw's number, 1 to 10
+; EXAMPLES:
+;   btOne 2
+MAKE :btAuto FALSE
+MAKE :btNum :n
+_btThrow ITEM _btCases :n
+END
+
+TO _btNext :data
+; HELP: throw the next case, or finish
+IF NOT :btAuto [ STOP ]
+IF EMPTY? :btQueue [
+  MAKE :btAuto FALSE
+  SAVEJSON :btResults "ball_tests.json
+  PRINT "ball tests done: data/ball_tests.json"
+  STOP
+]
+MAKE :case FIRST :btQueue
+MAKE :btQueue BUTFIRST :btQueue
+MAKE :btNum :btNum + 1
+_btThrow :case
+END
+
+TO _btThrow :case
+; HELP: spawn a fresh ball and throw it
+MAKE :btCase :case
+MAKE :btStart POS_AT
+MAKE :btBounces 0
+MAKE :btLand :btStart
+
+; level forward, for measuring
+MAKE :pitch PITCH
+SETPITCH 0
+MAKE :btFwd VEC_FROM_HEADING 1
+
+; the launch: up by the case's angle
+SETPITCH GET :case "angle
+MAKE :launch VEC_FROM_HEADING GET :case "speed
+SETPITCH :pitch
+
+MAKE :rest GET :case "restitution
+MAKE :fric GET :case "friction
+MAKE :drag GET :case "drag
+MAKE :phys { drag :drag }
+MAKE :opts { velocity :launch restitution :rest friction :fric physics :phys maxdist 0 }
+
+IF MOBLIST.MEMBER? :btName [ MOBREMOVE :btName ]
+; a new name each time, so a late event from the last one is ignored
+MAKE :btName WORD "btball :btNum
+MOBSPAWN "simpleball :btName :opts
+END
+
+TO _btHit :data
+; HELP: count landings; remember the first
+IF NOT (GET :data "entity) = :btName [ STOP ]
+IF (GET :data "type) = "ground [
+  IF :btBounces = 0 [ MAKE :btLand GET :data "position ]
+  MAKE :btBounces :btBounces + 1
+]
+END
+
+TO _btRest :data
+; HELP: measure the throw, then start the next one
+IF NOT (GET :data "entity) = :btName [ STOP ]
+MAKE :stop GET :data "position
+MAKE :toLand VEC_TO :btStart :btLand
+MAKE :toStop VEC_TO :btStart :stop
+MAKE :land VEC_DOT :toLand :btFwd
+MAKE :far VEC_DOT :toStop :btFwd
+
+MAKE :speed GET :btCase "speed
+MAKE :angle GET :btCase "angle
+MAKE :rest GET :btCase "restitution
+MAKE :fric GET :btCase "friction
+MAKE :drag GET :btCase "drag
+PRINT FORMAT "%2d %.1f %2d %4.2f %4.2f %4.2f: %5.1f %3d %6.1f" (LIST :btNum :speed :angle :rest :fric :drag :land :btBounces :far)
+
+MAKE :r { speed :speed angle :angle restitution :rest friction :fric drag :drag lands :land bounces :btBounces stops :far }
+MAKE :btResults LPUT :btResults :r
+IF :btAuto [ EVENTQUEUE "BTEST.NEXT {} ]
+END

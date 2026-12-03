@@ -1,0 +1,7 @@
+; racquetball
+INCLUDE "examples/demos/racquetball
+
+TO main
+  setupRacquet
+  racquetHints
+END

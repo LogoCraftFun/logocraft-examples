@@ -1,0 +1,54 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+TO peanutPoly :nodes :scale
+; HELP: specialty polygon
+; USAGE:
+; peanutPoly :nodes :scale
+; :nodes - LIST of 9 ints, rays from "center"
+; :scale - ray length multiplier
+;
+; for repeatible, but "natural" looking greens ( and bunkers?)
+; "center" at turtle
+; draws outline between tips of each ray
+;
+; EXAMPLES:
+;   make :nodes [ 4 5 7 7 6 8 5 4 3 ]
+;   peanutPoly :nodes :scale
+
+IF :nodes.COUNT <> 9
+[
+	PRINT .warn "Req 9 values in list"
+	OUTPUT false
+]
+LOCAL :myNodes
+make :myNodes :nodes
+make :first :myNodes.FIRST
+make :myNodes :myNodes.BUTFIRST
+troff
+PUSHT
+FD :first * :scale
+MARKTURTLE "peanut.last"
+POPT
+LT 40   ; 360 / 9
+FOREACH :len :myNodes
+[
+	PUSHT
+	troff
+	FD :len * :scale
+	tron
+	PUSHT
+	DRAW2 "peanut.last"
+	POPT
+	MARKTURTLE "peanut.last"
+	POPT
+	LT 40
+]
+PUSHT
+troff
+FD :first * :scale
+tron
+DRAW2 "peanut.last"
+POPT
+END

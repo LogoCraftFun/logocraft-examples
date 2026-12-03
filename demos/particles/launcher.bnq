@@ -1,0 +1,6 @@
+; launcher
+INCLUDE "examples/demos/particles
+
+TO main
+  particleHints
+END

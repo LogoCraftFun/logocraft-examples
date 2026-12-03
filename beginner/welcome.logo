@@ -1,0 +1,55 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+; welcome to Logo intro
+
+INCLUDE "examples/libs/typeText
+
+TO hints
+; HELP: hints to get started
+; be bold! <h>undo</h> is your friend!
+;
+; EXAMPLES:
+;   hello
+;   hello "yourname"
+;   hello "Steve"
+;   star 6
+;   demoflower
+
+PRINT "hint: <h>hints</h>"
+
+END
+
+TO welcome
+; HELP: draw simple welcome
+; USAGE:
+; welcome
+;
+; ACTION:
+; Place engine, text drawn above
+
+TRAILALPHASTYLE .blocks
+
+HOME
+SLIDE.L 3
+SLIDE.UP 3
+RT 90
+TC .yellow
+TYPE "Welcome"
+
+HOME
+; SLIDE.L 1
+SLIDE.UP 2
+RT 90
+TYPE "to"
+
+HOME
+SLIDE.L 4
+SLIDE.UP 1
+RT 90
+TC .lime
+TYPE "LOGOCRAFT"
+
+
+END

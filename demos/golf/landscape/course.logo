@@ -1,0 +1,294 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/vectors
+INCLUDE "examples/libs/shapes2D
+
+TO landscapeHints
+; HELP: terraforming ideas
+; helpers to construct a golf hole
+; STEPS:
+; fairway <h>fairwayHints</h>
+; tee box <h>setupTee</h>
+; green <h>setupGreen</h>
+; cup <h>digCup</h>
+; flag <h>showFlag</h>
+;
+; NOTES:
+; physics tuned for bounce on moss, wool, grass;
+; but cannot detect hits with tall grass tufts
+
+PRINT "hint: <h>landscapeHints</h>"
+END
+
+TO setupTee :teeMarker :flagMarker
+; HELP: make teebox
+; USAGE:
+; <a>setupTee</a> :teeMarker :flagMarker
+;
+; NOTES:
+; place SurveyMarkers then run
+; flag marker must be one block below surface
+; flag marker needed so teebox faces flag
+
+make :block "birch_fence"
+
+HOME :teeMarker
+face2 :flagMarker
+
+tb :block
+tron
+slide.r 2
+rt 180
+slide.bk 1
+_FDPlace 3
+rt 90
+_FDPlace 4
+rt 90
+_FDPlace 2
+
+END
+
+to _FDPlace :dist
+; HELP: helper for teebox
+
+repeat :dist
+[
+  slide.fd 1
+  pusht
+  _placeBlock
+  popt
+]
+
+END
+
+to _placeBlock
+; HELP: helper for teebox
+
+SDM .place
+rt 90
+pdn 90
+fd 0.4
+SDM .default
+end
+
+
+to clearGreen :flagMarker
+; HELP: clear grass and level
+; USAGE:
+; clearGreen :flagMarker
+
+home :flagMarker
+slide.y 1
+tb "air
+
+repeat 4
+[
+  pusht
+  sheet 10 10
+  popt
+  rt 90
+]
+
+END
+
+
+TO setupGreen :flagMarker [ :shape { "round" 2 } ]
+; HELP:
+; USAGE:
+; setupGreen :flagMarker [ :shape ]
+; :shape - (optional) { "type" scale, "nodes" [ ..9.. ] }
+;   { "round" 2 }
+;   { "peanut" 2 , nodes [ ] }
+; NOTES:
+; set marker in "center" of intended green
+; dig down two blocks, place so marker top is 1-block below ground
+; embeds ring of stone stop blocks
+; <h>peanutPoly</h> requires 9 vertices / nodes
+; <h>fill2D</h> with lime_wool for surface
+; redo ring of stop blocks with lime_wool
+;
+; EXAMPLES:
+;   setupGreen "flag1"
+;   setupGreen "flag1" { "peanut" 2 }
+;   setupGreen "flag1" { "peanut" 2 , nodes [ 6 5 4 4 5 6 5 4 5 ] }
+
+home :greenMarker
+tb "stone"
+TRON
+
+make :defaultScale 2
+make :defaultNodes [ 4 5 7 7 6 8 5 4 5 ]
+
+make :scale :defaultScale
+print :shape
+
+PUSHT
+if :shape.HASKEY? "peanut"
+[
+  make :scale :shape.GET "peanut" :defaultScale
+  make :nodes :shape.GET "nodes" :defaultNodes
+  print SE "peanut: " :scale :nodes
+  peanutPoly :nodes :scale
+]
+if :shape.HASKEY? "round"
+[
+  make :scale :shape.GET "round" :defaultScale
+  print word "polyr: " :scale
+  polyR ( :scale * 4 ) 18 false  ; create a ring
+]
+
+POPT
+
+tc .lime
+tb "wool"
+PUSHT
+PUP 90   ; set normal to fill plane (xz)
+FILL2D { replace .any , stop .stone, maxdist 30 }   ; fill with wool
+POPT
+
+PUSHT
+if :shape.HASKEY? "peanut"
+[
+  peanutPoly :nodes :scale
+]
+if :shape.HASKEY? "round"
+[
+  polyR ( :scale * 4 ) 18 false  ; replace the ring
+]
+POPT
+
+tb "quartz_slab
+pup 90
+fd 0.4  ;  spot above marker
+END
+
+TO digCup :flagName
+; HELP: form cup at marker
+; USAGE:
+; <a>digCup</a> :flagName
+
+home :flagName
+tb "quartz_stairs
+slide.y 1
+repeat 8
+[
+ PUSHT
+ slide.fd 1.3
+ pdn 90
+ slide.fd 1.0
+ tb "air
+ fd 0.1
+ DRAWMODE .place
+ tb "quartz_stairs
+ fd 0.2
+ DRAWMODE .default
+
+ POPT
+ rt 45
+]
+DRAWMODE .default
+
+END
+
+TO showFlag :flagMarker :show
+; HELP:
+; USAGE:
+; <a>showFlag</a> :flagMarker :show
+; toggle show/hide flag above marker
+
+make :block "end_rod"
+HOME :flagMarker
+slide.y 2
+pup 90
+tron
+IF :show = true
+[
+  tb :block
+  FD 4
+  tb "red_banner"
+  fd 0.4
+]
+else
+[
+  tb "air
+  FD 5
+]
+
+END
+
+TO bunker :markerName :nodes
+; HELP:
+; USAGE:
+; bunker :markerName :nodes
+; marker set one block below surface
+
+HOME :markerName
+TB "sand
+peanutPoly :nodes 1
+
+PUP 90
+FILL2D { stop .trailblock , replace .any , maxdist 15 }
+
+END
+
+
+to setupHole :flagName
+; HELP: full green at marker
+; USAGE:
+; setupHole :flagName
+; code for eiher circle or peanut
+
+; setupGreen :flagName 10  ; radius for polyR
+setupGreen :flagName 2  ; scale for peanutPoly
+
+digCup :flagName
+showFlag :flagName true
+
+END
+
+to setupBunker :bunkerName
+; HELP: bunker at marker
+; USAGE:
+; setupBunker :bunkerName
+
+make :nodes [ 4 3 4 4 2 3 2 3 4 ]
+bunker :bunkerName :nodes
+
+END
+
+TO formLip :ref
+
+home :ref
+rt 180
+slide.bk 1
+pusht
+lt 90
+placeStairs 30
+popt
+
+; home :ref
+slide.fd 31
+slide.y 1
+lt 90
+placeStairs 30
+
+END
+
+TO placeStairs :dist
+DRAWMODE .place
+tb "mossy_cobblestone_stairs
+
+repeat :dist
+[
+PUSHT
+rt 90
+TRON
+fd 0.4
+POPT
+TROFF
+FD 1
+]
+
+END

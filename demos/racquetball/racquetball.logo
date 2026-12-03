@@ -1,0 +1,131 @@
+; LogoCraft Example - Educational Use
+; CC BY-NC-SA 4.0 | Modify, Share, Extend for learning. No warranty.
+; https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+INCLUDE "examples/libs/collisions
+INCLUDE "examples/libs/shapes2D
+
+TO racquetHints
+; HELP: racquet ball hints
+; SETUP:
+; if court not already in place, build one
+;   <h>courtHints</h>
+; <h>setupRacquet</h> to handle events
+; STEPS:
+; aim T in direction, then <h>serve</h>
+; clean up when done <h>cleanupRacquet</h>
+;   or <a>/kill @e[type=logocraft:simple_ball]</a>
+
+PRINT "hint: <h>racquetHints</h>"
+END
+
+TO setupRacquet
+; HELP: setup collision event handler
+; USAGE:
+; <a>setupRacquet</a>
+
+ONEVENT "ENTITY.SIMPLEBALL.COLLISION" "_HANDLE_RBALL_BOUNCE" true
+ONEVENT "ENTITY.SIMPLEBALL.AT_REST" "_HANDLE_RBALL_STOP" true
+ONEVENT "ENTITY.SIMPLEBALL.OUT_OF_BOUNDS" "_HANDLE_RBALL_OOB" true
+
+actionbar "completed racquetball setup"
+
+END
+
+TO cleanupRacquet
+; HELP: cleanup handler and ball
+; USAGE:
+; <a>cleanupRacquet</a>
+
+if MOBLIST.member? "BLUEBALL"
+[ MOBREMOVE "BLUEBALL" ]
+
+EVENTREMOVE "ENTITY.SIMPLEBALL.COLLISION"
+EVENTREMOVE "ENTITY.SIMPLEBALL.AT_REST"
+EVENTREMOVE "ENTITY.SIMPLEBALL.OUT_OF_BOUNDS"
+
+actionbar "completed racquetball cleanup"
+
+END
+
+TO serve :vzero :nBounces :gravityOn
+; HELP: serve the ball
+; USAGE:
+; serve :vzero :nBounces :gravityOn
+; :vzero - launch magnitude (aim with turtle)
+; :nBounces
+; :gravityOn
+; EXAMPLES:
+;   serve 1.7 8 true
+;   serve 1.1 12 false
+
+if MOBLIST.member? "BLUEBALL"
+[ MOBREMOVE "BLUEBALL" ]
+
+MAKE :launch_vel VEC_FROM_HEADING :vzero
+print .debug word "v0: " :launch_vel
+make :launch_pos POS_AT
+print .debug word "p0: " :launch_pos
+
+make :physics  { mass 0.175 , drag 0.0 }
+
+make :options { velocity :launch_vel , physics :physics , gravity :gravityOn }
+
+PROPSET "bounceCount" :nBounces
+
+PLAYSOUND "minecraft:block.chain.break"
+MOBSPAWN "BALL" "BLUEBALL" :launch_pos :options
+
+END
+
+TO _HANDLE_RBALL_BOUNCE :data
+; HELP: event handler
+
+PRINT .debug :data
+
+MAKE :mob GET :data "entity"
+MAKE :hitVel GET :data "velocity"
+MAKE :surfNormal GET :data "normal"
+
+make :bounce BOUNCE_CALC :hitVel :surfNormal
+
+make :count PROP "bounceCount" 0
+if :count < 1
+[
+  make :bounce VEC 0 0 0
+]
+make :count :count - 1
+PROPSET "bounceCount" :count
+
+MOBSETVELOCITY :mob :bounce
+
+; get ready for brickout !
+MAKE :hitPos GET :data "hit_point"
+PLAYSOUND "block.anvil.break" { pos :hitPos }
+
+PRINT .debug BLOCKAT :hitPos
+; BLOCKBREAK :hitPos
+
+END
+
+TO _HANDLE_RBALL_STOP :data
+; HELP: event handler
+
+MAKE :mob GET :data "entity"
+MOBREMOVE :mob
+MAKE :pos GET :data "position"
+BLOCKPLACE "red_wool" BLOCKPOS :pos
+PLAYSOUND "minecraft:block.chain.break"
+
+END
+
+TO _HANDLE_RBALL_OOB :data
+; HELP: event handler
+
+PRINT .warn "Zoinks! Ball escaped!"
+PRINT .debug :data
+MAKE :mob GET :data "entity"
+MOBREMOVE :mob
+PLAYSOUND "block.anvil.break"
+
+END

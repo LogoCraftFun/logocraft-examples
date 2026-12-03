@@ -1,0 +1,38 @@
+{
+  "iron5": {
+    "pitch": 25.0,
+    "power": 0.9
+  },
+  "iron7": {
+    "pitch": 35.0,
+    "power": 0.9
+  },
+  "wood1": {
+    "pitch": 9.0,
+    "power": 1.1
+  },
+  "iron3": {
+    "pitch": 25.0,
+    "power": 0.9
+  },
+  "wood3": {
+    "pitch": 18.0,
+    "power": 1.1
+  },
+  "putter": {
+    "pitch": 2.0,
+    "power": 0.33
+  },
+  "wedge": {
+    "pitch": 50.0,
+    "power": 0.7
+  },
+  "wood5": {
+    "pitch": 27.0,
+    "power": 1.1
+  },
+  "iron9": {
+    "pitch": 45.0,
+    "power": 0.9
+  }
+}
