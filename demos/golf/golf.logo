@@ -4,7 +4,6 @@
 
 INCLUDE "examples/libs/collisions
 INCLUDE "examples/demos/golf/landscape
-INCLUDE "examples/demos/golf/match
 
 ; test out the SimpleBall entity for golf
 
