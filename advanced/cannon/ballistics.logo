@@ -23,16 +23,16 @@ TO setupCannon
 ; <a>/lc setupCannon</a>
 ; be sure to confirm same handler not registered with
 ; other engines, else unpredicable behaviour
-; try <a>EVENTLIST "all</a>
+; try <a>/lc list events all</a>
 
 ; this handler blows stuff up!  careful!
-ONEVENT "ENTITY.SIMPLEBALL.COLLISION" "HANDLE_CANNON" true
+; ONEVENT "ENTITY.SIMPLEBALL.COLLISION" "HANDLE_CANNON" true
 
 ; this one is for target practice
 ; use initial impact
 ; ONEVENT "ENTITY.SIMPLEBALL.COLLISION" "HANDLE_TARGET" true
 ; or let bounce to a stop
-; ONEVENT "ENTITY.SIMPLEBALL.AT_REST" "HANDLE_TARGET" true
+ONEVENT "ENTITY.SIMPLEBALL.AT_REST" "HANDLE_TARGET" true
 
 actionbar "completed cannon setup"
 

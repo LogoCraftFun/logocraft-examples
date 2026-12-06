@@ -13,3 +13,67 @@ TO CLIP :text
 
 OUTPUT SE "<c>" :text "</c>"
 END
+
+
+TO MARKINFO :turtleMark [ :infoType "all ]
+; HELP: debug saved drawing states
+; USAGE:
+; MARKINFO :turtleMark [ :infoType ]
+; :turtleMark - mark name per <h>MARKTURTLE</h>
+; :infoType - enum (string) value: one of
+;   .draw, .turtle, .mask, .all ( default .all )
+; ACTION:
+; PRINTs state info in effect at named checkpoint
+; NOTES:
+; MASK info is current info, not yet saved at checkpoint
+; EXAMPLES:
+;   MARKINFO "mark .draw
+;   MARKINFO "mark .all
+
+IF NOT MEMBER? REFLIST .turtle :turtleMark
+[
+	PRINT .error WORD :turtleMark " is not a turtle checkpoint"
+	STOP
+]
+PUSHT
+SNAPT :turtleMark
+if MEMBER? ( LIST .all .draw ) :infoType  [ PRINT DRAWINFO ]
+if MEMBER? ( LIST .all .turtle ) :infoType  [ PRINT TURTLEINFO ]
+if MEMBER? ( LIST .all .mask ) :infoType  [ PRINT MASKINFO ]
+
+POPT
+END
+
+TO RESET :scope
+; HELP: clears specific engine states
+; USAGE:
+; RESET :scope
+; :scope - enum (string) value: one of
+;   .events
+;   (future: .undo, .draw )
+; ACTION:
+; on current engine, resets specific state info
+;   .events - de-registers engine from any events
+;   .draw - re-sets to default DRAWINFO, as new engine has
+; NOTES:
+; .undo not intended to be same as UNDOALL
+; rather, would destroy UNDO state, leaving blocks drawn
+; not possible from logo, at present
+; equivalent is destroying (shift-punch) Logo Engine !
+; EXAMPLES:
+;   RESET .events
+
+if .events = :scope
+[
+  FOREACH :key EVENTLIST
+  [
+    PRINT WORD "Removing ... " :key
+		EVENTREMOVE :key
+  ]
+]
+ELSE
+[
+	PRINT .error WORD :scope " not a supported scope"
+]
+
+END

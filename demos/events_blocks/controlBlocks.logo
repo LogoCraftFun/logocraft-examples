@@ -114,6 +114,7 @@ PROPSET "counter" 0
 home
 slide.y 1
 slide.z -4
+TRON
 MARKTURTLE "counterLoc"
 END
 
