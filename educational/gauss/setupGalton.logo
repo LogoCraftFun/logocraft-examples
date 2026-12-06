@@ -9,7 +9,7 @@ TO galtonHints
 ; HELP: setup Galton pyramid for Gauss demo
 ;
 ; currently designed for North/South orientation
-; place marker "wallBase" at South edge, in ground
+; place marker (i.e. "wallBase") at South edge, in ground
 ;
 ; <h>constructGalton</h> does all steps
 ;
@@ -20,25 +20,29 @@ TO galtonHints
 PRINT "hint: <h>galtonHints</h>"
 end
 
-TO constructGalton
+TO constructGalton :wallBaseRef
 ; HELP: create vertical Galton field
 ; USAGE:
-; <a>constructGalton</a>
+; <a>constructGalton</a> :wallBaseRef
 ; walk thru steps
+; EXAMPLES:
+;   constructGalton "wallBase"
 
-_makeWall "wallBase" 19 35
+make :pyramidPeakRef "peak"
+
+_makeWall :wallBaseRef :pyramidPeakRef 19 35
 push
 ; when naming a marker in code, needs a few ticks before using
 sleep 10
-_createRods "peak"
+_createRods :pyramidPeakRef
 push
-_createBase "wallBase" 8 34
+_createBase :wallBaseRef 8 34
 PUSH
-_placeControls "wallBase"
+_placeControls :wallBaseRef
 
 END
 
-TO _makeWall :baseRef :h :d
+TO _makeWall :baseRef :peakRef :h :d
 ; HELP: create vert wall
 ; USAGE:
 ; <a>_makeWall</a> :baseRef :h :d
@@ -57,7 +61,7 @@ sheet :h :d
 home :baseRef
 slide.up 20
 slide.fd 17
-REFPLACE .marker "peak"
+REFPLACE .marker :peakRef
 END
 
 

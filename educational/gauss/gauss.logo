@@ -15,11 +15,12 @@ TO gaussHints
 ; place marker "wallBase" at base corner
 ; run <h>constructGalton</h> once, to build pyramid
 ; two additional markers are located for sim
-; <h>setupGaussEvents</h> one time
-; <h>setupDrop</h> :topRef :slots
+; on @counter, run <h>setupCounter</h> one time
+; on @gauss, run <h>setupGaussEvents</h> one time
+; and also once <h>setupDrop</h> :topRef :slots
 ; STEPS:
-; <h>dropStart</h> - toggle flag to start
-; <h>dropStop</h> - toggle flag to stop
+; <h>dropStart</h> - toggle to start number of marbles
+; <h>dropStop</h> - toggle to stop
 ; <h>reportResult</h> - print histogram
 ; or use control blocks: play & stop
 ; which send events to sim
@@ -168,12 +169,29 @@ END
 
 TO dropStop
 ; HELP: stop dropping marbles
+; USAGE:
+; <a>dropStop</a>
+; NOTES:
+; also, can be triggered from STOP digit block
+
 actionbar "Stopping marbles ..."
 PROPSET "keepDropping" false
 END
 
 TO dropStart :count
 ; HELP: start dropping marbles
+; USAGE:
+; dropStart :count
+; :count - number of marbles in play
+; NOTES:
+; also, can be triggered from PLAY digit block
+; use <h>dropStop</h> to stop simulation
+; EXAMPLES:
+;   dropStart 5
+;   dropStart 10
+;   dropStop
+;
+
 actionbar "Starting marble drop!"
 PROPSET "keepDropping" true
 
@@ -185,7 +203,7 @@ REPEAT :count
 
 END
 
-TO handleControls :data
+TO _handleControls :data
 ; HELP support controls start/stop
 PRINT .debug CLIP :data
 

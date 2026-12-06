@@ -9,6 +9,7 @@ TO counterHints
 ; HELP: record and display Gauss results
 ; run once <a>setupCounter</a>
 ; to reset <h>clearDisplay</h>
+; when done <a>cleanupCounter</a>
 
 PRINT "hint: <h>counterHints</h>"
 
@@ -18,6 +19,7 @@ TO setupCounter
 ; HELP: setup event
 ; USAGE:
 
+DRAWSAFE false
 ONEVENT "GAUSS.ATREST" "GAUSSRECORD" true
 ACTIONBAR "setup complete for counter event"
 
@@ -27,7 +29,9 @@ TO cleanupCounter
 ; HELP: cleanup event
 ; USAGE:
 
+DRAWSAFE true
 EVENTREMOVE "GAUSS.ATREST"
+ACTIONBAR "cleanup complete for counter event"
 
 END
 
