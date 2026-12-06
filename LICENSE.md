@@ -40,4 +40,4 @@ Use at your own risk.
 
 ### Questions?
 
-For licensing inquiries, educational partnerships, or commercial use requests, contact: sean@bonnerventure.com
+For licensing inquiries, educational partnerships, or commercial use requests, contact: logocraftmod@gmail.com
