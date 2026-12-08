@@ -6,7 +6,8 @@ To run these, you need the LogoCraft mod installed.
 
 ## Installing
 
-Copy this whole folder to `<minecraft>/config/logocraft/examples/`. Then:
+Copy this whole folder to `<minecraft>/config/logocraft/examples/`.  (The mod should copy this in place for you, the first time it is run; but you may need to manually copy future updates.)
+Then:
 
 1. Place a **Logo Engine** block in your world.
 2. Paste an example's `.bnq` text into a Book and Quill (for example `beginner/hello.bnq`), put
@@ -93,21 +94,27 @@ a book.
 
 ## Quick Start
 
+In a blank book, type a procedure, then place book inside a Logo Engine and close the engine:
+
 ```logo
-; In a Logo Engine book, type:
-TRAILON
-TB .stone
-REPEAT 4 [ FD 10 RT 90 ]
+TO square
+  TRAILON
+  TB "stone
+  REPEAT 4 [ FD 10 RT 90 ]
+END
 ```
 
-That draws a 10-block stone square. From there, browse `beginner/` for guided next steps.
+Then run it from chat with `/lc square`. That draws a 10-block stone square. Code in a book
+only runs when called with `/lc`, so it goes inside `TO ... END`. From there, browse
+`beginner/` for guided next steps.
 
-To load a library file:
+To use a library, INCLUDE it at the top of the book:
 
 ```logo
 INCLUDE "examples/libs/shapes2D
-POLYR 8 24
 ```
+
+Then `/lc polyR 8 24` draws a 24-sided circle of radius 8.
 
 ---
 
