@@ -30,16 +30,16 @@ TO MARKINFO :turtleMark [ :infoType "all ]
 ;   MARKINFO "mark .draw
 ;   MARKINFO "mark .all
 
-IF NOT MEMBER? REFLIST .turtle :turtleMark
+IF NOT MEMBER? :turtleMark REFLIST .turtle
 [
 	PRINT .error WORD :turtleMark " is not a turtle checkpoint"
 	STOP
 ]
 PUSHT
 SNAPT :turtleMark
-if MEMBER? ( LIST .all .draw ) :infoType  [ PRINT DRAWINFO ]
-if MEMBER? ( LIST .all .turtle ) :infoType  [ PRINT TURTLEINFO ]
-if MEMBER? ( LIST .all .mask ) :infoType  [ PRINT MASKINFO ]
+if MEMBER? :infoType ( LIST .all .draw )  [ PRINT DRAWINFO ]
+if MEMBER? :infoType ( LIST .all .turtle )  [ PRINT TURTLEINFO ]
+if MEMBER? :infoType ( LIST .all .mask )  [ PRINT MASKINFO ]
 
 POPT
 END

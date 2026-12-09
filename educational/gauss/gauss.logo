@@ -93,7 +93,7 @@ make :launch_pos POS_AT "dropHere" ; turtle mark from setup
 
 make :options { velocity :launch_vel , gravity true , size 2 , jitter 0.1 }
 
-if MEMBER? MOBLIST :marbleName
+if MEMBER? :marbleName MOBLIST
 [
   MOBREMOVE :marbleName
 ]
@@ -114,17 +114,17 @@ MAKE :pos GET :data "position"
 
   MAKE :slot _SLOT_FROM_POS :pos
   ; PRINT WORD "slot: " :slot
-  make :incrArray PROP "slotCounter"
+  make :incrArray GPROP "gauss "slotCounter
   make :count :incrArray.ITEM :slot
   make :count :count + 1
   make :updateArray :incrArray.IPUT :slot :count
-  PROPSET "slotCounter" :updateArray
+  PPROP "gauss "slotCounter :updateArray
 
   make :countData { "slot" :slot , "count" :count }
   EVENTQUEUE "GAUSS.ATREST" :countData
 
   MOBREMOVE :mob
-  if PROP "keepDropping"
+  if GPROP "gauss "keepDropping
   [
     EVENTQUEUE "GAUSS.DROP" :mob
   ]
@@ -175,7 +175,7 @@ TO dropStop
 ; also, can be triggered from STOP digit block
 
 actionbar "Stopping marbles ..."
-PROPSET "keepDropping" false
+PPROP "gauss "keepDropping false
 END
 
 TO dropStart :count
@@ -193,7 +193,7 @@ TO dropStart :count
 ;
 
 actionbar "Starting marble drop!"
-PROPSET "keepDropping" true
+PPROP "gauss "keepDropping true
 
 REPEAT :count
 [
@@ -209,7 +209,7 @@ PRINT .debug CLIP :data
 
 if (:data.GET "char") = .play
 [
-  dropStart PROP "concurrentMarbleCount" 5
+  dropStart (GPROP "gauss "concurrentMarbleCount 5)
 ]
 ELSE
 [
@@ -221,7 +221,7 @@ END
 TO reportResult
 ; HELP: print current histogram
 
-make :incrArray PROP "slotCounter"
+make :incrArray GPROP "gauss "slotCounter
 PRINT :incrArray
 END
 
@@ -234,10 +234,10 @@ HOME :topRef
 slide.x -1
 MARKTURTLE "dropHere"
 
-PROPSET "keepDropping" true
+PPROP "gauss "keepDropping true
 make :slotArray LISTOF :slots 0
-PROPSET "slotCounter" :slotArray
+PPROP "gauss "slotCounter :slotArray
 
-PROPSET "concurrentMarbleCount" 5
+PPROP "gauss "concurrentMarbleCount 5
 
 END

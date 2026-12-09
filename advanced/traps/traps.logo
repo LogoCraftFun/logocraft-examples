@@ -33,7 +33,7 @@ slide.bk 1
 slide.y 1
 BLOCKPLACE "oak_pressure_plate" POS_AT
 ONEVENT "REDSTONE.SENTRY" "_handlePulse" true
-PROPSET "trapSprung" false
+PPROP "traps "trapSprung false
 
 END
 
@@ -106,10 +106,10 @@ TO _handlePulse :eventdata
 ; HELP: handle trigger event
 ; spring the trap
 
-make :sprung PROP "trapSprung"
+make :sprung GPROP "traps "trapSprung
 if NOT :sprung
 [
-PROPSET "trapSprung" true
+PPROP "traps "trapSprung true
 home "bait
 pup 90
 _trapDome 5

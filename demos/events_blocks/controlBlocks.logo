@@ -62,7 +62,7 @@ TO _handleControl :eventdata
 ; update counter from block actions
 
 PRINT .debug :eventdata
-make :counter PROP "counter" 0
+make :counter (GPROP "controls "counter 0)
 make :control GET :eventdata "digit" "error"
 
 if :control = "control_plus"
@@ -77,7 +77,7 @@ if :control = "control_minus"
 
 PRINT .debug WORD "Counter: " :counter
 _displayCounter :counter
-PROPSET "counter" :counter
+PPROP "controls "counter :counter
 
 if SENSOR? "piston"
 [
@@ -109,7 +109,7 @@ refplace .digit "control_minus" { char "- }
 slide.z -1
 refplace .digit "control_plus" { char "+ }
 
-PROPSET "counter" 0
+PPROP "controls "counter 0
 
 home
 slide.y 1

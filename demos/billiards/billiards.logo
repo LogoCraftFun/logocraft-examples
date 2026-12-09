@@ -212,7 +212,7 @@ make :surfaces {
 make :physics  { mass 0.175 , drag 0.03 }
 make :options { velocity :launch_vel , physics :physics , restitution 0.95 , gravity true , showname true , surfaces :surfaces }
 
-if MEMBER? MOBLIST :ballName
+if MEMBER? :ballName MOBLIST
 [
   MOBREMOVE :ballName
 ]

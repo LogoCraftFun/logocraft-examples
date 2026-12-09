@@ -127,9 +127,9 @@ TO setupFountain
 ; <a>setupFountain</a>
 ; run in fountain engine
 
-PROPSET "isOn" false
-PROPSET "delay" 50
-PROPSET "flarePos" POS_AT
+PPROP "particles "isOn false
+PPROP "particles "delay 50
+PPROP "particles "flarePos POS_AT
 
 ONEVENT "DEMO.FLARE.UPDATE" "_handleFlareUpdate" true
 
@@ -153,18 +153,18 @@ to _handleFlareUpdate :data
 ; handles event, in fountain engine
 
 make :isOn :data.GET "isOn" false
-PROPSET "isOn" :isOn
+PPROP "particles "isOn :isOn
 
 if :data.HASKEY? "flarePos"
 [
   make :flarePos :data.GET "flarePos"
-  PROPSET "flarePos" :flarePos
+  PPROP "particles "flarePos :flarePos
 	PRINT .debug WORD "flare at: " :flarePos
 ]
 if :data.HASKEY? "delay"
 [
   make :delay :data.GET "delay"
-  PROPSET "delay" :delay
+  PPROP "particles "delay :delay
 ]
 
 PRINT .debug WORD "update flare isOn: " :isOn
@@ -183,8 +183,8 @@ TO runFountainLoop
 ; loops while toggle is on
 
 ; start loop and listening
-make :isOn PROP "isOn" false
-make :targetPos PROP "flarePos"
+make :isOn (GPROP "particles "isOn false)
+make :targetPos GPROP "particles "flarePos
 
 make :type "SOUL_FIRE_FLAME"
 make :spread VEC 0.2 0.4 0.2
@@ -197,6 +197,6 @@ while :isOn
   ; PLAYSOUND "minecraft:entity.firework_rocket.blast"
 	SPAWNPARTICLE :options
 	SLEEP 50 true  ; is interruptable
-	make :isOn PROP "isOn" false
+	make :isOn (GPROP "particles "isOn false)
 ]
 END

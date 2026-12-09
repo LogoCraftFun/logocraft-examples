@@ -25,7 +25,7 @@ END
 TO setupChemistry
 ; HELP: setup scale factor
 ; USAGE: <a>setupChemistry</a>
-PROPSET "atomScale" 0.05
+PPROP "chemistry "atomScale 0.05
 
 END
 
@@ -56,7 +56,7 @@ make :radius GET :element "radius"
 make :blockName GET :element "block"
 
 ; use radius and scale to calc :sideLen
-make :scale PROP "atomScale" 0.05
+make :scale (GPROP "chemistry "atomScale 0.05)
 make :newRad :radius * :scale
 
 tb :blockName
@@ -104,7 +104,7 @@ END
 to _drawDoubleBond :length
 ; HELP: helper for drawing molecules
 
-make :scale PROP "atomScale" 0.05
+make :scale (GPROP "chemistry "atomScale 0.05)
 make :offset 40 * :scale
 
 PUSHT

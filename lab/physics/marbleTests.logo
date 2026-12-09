@@ -104,7 +104,7 @@ MAKE :cases [
 FOREACH :j [ 0 0.1 0.2 ] [
   REPEAT 10 [
     MAKE :d { kind "drop jitter :j }
-    MAKE :cases LPUT :cases :d
+    MAKE :cases LPUT :d :cases
   ]
 ]
 OUTPUT :cases
@@ -129,7 +129,7 @@ TO mtOne :n
 ;   mtOne 2
 MAKE :mtAuto FALSE
 MAKE :mtNum :n
-_mtRun ITEM _mtCases :n
+_mtRun ITEM :n _mtCases
 END
 
 TO _mtNext :data
@@ -216,7 +216,7 @@ MAKE :fric GET :mtCase "friction
 PRINT FORMAT "%2d %.1f %2d %4.2f %4.2f: %5.1f %3d %6.1f (%.3f)" (LIST :mtNum :speed :angle :rest :fric :land :mtHits :far :mtLastSpeed)
 IF :mtEntity [ PRINT "   hit entity: rerun this one" ]
 MAKE :r { kind "throw speed :speed angle :angle restitution :rest friction :fric lands :land hits :mtHits stops :far last_hit_speed :mtLastSpeed hit_entity :mtEntity }
-MAKE :mtResults LPUT :mtResults :r
+MAKE :mtResults LPUT :r :mtResults
 IF :mtAuto [ EVENTQUEUE "MTEST.NEXT {} ]
 END
 
@@ -231,7 +231,7 @@ IF :mtHits > 0 [
 PRINT FORMAT "%2d %.1f: %s (%+.1f)" (LIST :mtNum :jit :way :land)
 IF :mtEntity [ PRINT "   hit entity: rerun this one" ]
 MAKE :r { kind "drop jitter :jit way :way lands :land stops :far hit_entity :mtEntity }
-MAKE :mtResults LPUT :mtResults :r
+MAKE :mtResults LPUT :r :mtResults
 IF :mtAuto [ EVENTQUEUE "MTEST.NEXT {} ]
 END
 

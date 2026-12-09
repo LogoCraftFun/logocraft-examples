@@ -22,7 +22,7 @@ MAKE :launch VEC_FROM_HEADING :vzero
 MAKE :options { velocity :launch , noai false , gravity true }
 ; MAKE :options { velocity :launch , noai true , gravity false }
 
-if MEMBER? MOBLIST "pig1"
+if MEMBER? "pig1" MOBLIST
 [
   MOBREMOVE "pig1"
 ]

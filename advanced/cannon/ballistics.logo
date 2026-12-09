@@ -123,7 +123,7 @@ make :ballName "bertha"
 make :physics  { mass 0.175 , drag 0.0 }
 make :options { velocity :vzero , physics :physics , gravity true , showname false , restitution 0.6 }
 
-if MEMBER? MOBLIST :ballName
+if MEMBER? :ballName MOBLIST
 [
   MOBREMOVE :ballName
 ]

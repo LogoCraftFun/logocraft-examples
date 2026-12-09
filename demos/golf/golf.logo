@@ -64,7 +64,7 @@ TO move2lie
 make :lie MOBPOS "golfball"
 troff
 draw2 BLOCKPOS :lie
-PROPSET "lastLie" :lie
+PPROP "golf "lastLie :lie
 
 END
 
@@ -92,7 +92,7 @@ to dropAt :markerName
 
 MAKE :launch_vel VEC 0 0 0
 make :launch_pos POS_AT :markerName
-PROPSET "lastLie" :launch_pos
+PPROP "golf "lastLie :launch_pos
 
 make :surfaces {
   "minecraft:moss_block" { friction 0.05 , bounce VEC 1 0.7 1 } ,
@@ -168,7 +168,7 @@ TO swing :clubName :powerPct
 
 markturtle "lastSwing"
 
-make :clubBag PROP "golfClubs"
+make :clubBag GPROP "golf "golfClubs
 make :defaultClub :clubBag.GET "iron5"
 make :club :clubBag.GET :clubName :defaultClub
 make :clubPower :club.GET "power" 1.0
@@ -195,10 +195,10 @@ TO _HANDLE_GOLF_REST :data
 ; HELP: handle when ball stopped
 
 make :driveDist 0
-if PROP? "lastLie"
+if NOT EMPTY? GPROP "golf "lastLie
 [
 make :here :data.GET "position"
-make :driveDist DIST2 ( PROP "lastLie" ) :here
+make :driveDist DIST2 ( GPROP "golf "lastLie ) :here
 ]
 
 PRINT FORMAT "Drove %d blocks!" [ ( ROUND :driveDist ) ]
@@ -269,6 +269,6 @@ make :clubSet {
   "wedge" { "pitch" 50 , "power" 0.70 } ,
   "putter" { "pitch" 2 , "power" 0.33 } }
 
-PROPSET "golfClubs" :clubSet
+PPROP "golf "golfClubs :clubSet
 
 END

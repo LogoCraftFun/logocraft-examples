@@ -97,7 +97,7 @@ TO ftOne :n
 ;   ftOne 2
 MAKE :ftAuto FALSE
 MAKE :ftNum :n
-_ftThrow ITEM _ftCases :n
+_ftThrow ITEM :n _ftCases
 END
 
 TO _ftNext :data
@@ -179,6 +179,6 @@ MAKE :spinRate GET :ftCase "spin
 PRINT FORMAT "%2d %-7s %.1f %d %4.1f: %5.1f (%+.1f)  %5.1f (%+.1f)" (LIST :ftNum :set :speed :angle :spinRate :land :landSide :rest :restSide)
 
 MAKE :r { set :set speed :speed angle :angle spin :spinRate lands :land lands_side :landSide stops :rest stops_side :restSide }
-MAKE :ftResults LPUT :ftResults :r
+MAKE :ftResults LPUT :r :ftResults
 IF :ftAuto [ EVENTQUEUE "FTEST.NEXT {} ]
 END

@@ -71,7 +71,7 @@ make :physics  { mass 0.175 , drag 0.0 }
 
 make :options { velocity :launch_vel , physics :physics , gravity :gravityOn }
 
-PROPSET "bounceCount" :nBounces
+PPROP "racquetball "bounceCount :nBounces
 
 PLAYSOUND "minecraft:block.chain.break"
 MOBSPAWN "BALL" "BLUEBALL" :launch_pos :options
@@ -89,13 +89,13 @@ MAKE :surfNormal GET :data "normal"
 
 make :bounce BOUNCE_CALC :hitVel :surfNormal
 
-make :count PROP "bounceCount" 0
+make :count (GPROP "racquetball "bounceCount 0)
 if :count < 1
 [
   make :bounce VEC 0 0 0
 ]
 make :count :count - 1
-PROPSET "bounceCount" :count
+PPROP "racquetball "bounceCount :count
 
 MOBSETVELOCITY :mob :bounce
 

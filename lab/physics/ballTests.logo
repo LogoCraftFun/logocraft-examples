@@ -86,7 +86,7 @@ TO btOne :n
 ;   btOne 2
 MAKE :btAuto FALSE
 MAKE :btNum :n
-_btThrow ITEM _btCases :n
+_btThrow ITEM :n _btCases
 END
 
 TO _btNext :data
@@ -159,6 +159,6 @@ MAKE :drag GET :btCase "drag
 PRINT FORMAT "%2d %.1f %2d %4.2f %4.2f %4.2f: %5.1f %3d %6.1f" (LIST :btNum :speed :angle :rest :fric :drag :land :btBounces :far)
 
 MAKE :r { speed :speed angle :angle restitution :rest friction :fric drag :drag lands :land bounces :btBounces stops :far }
-MAKE :btResults LPUT :btResults :r
+MAKE :btResults LPUT :r :btResults
 IF :btAuto [ EVENTQUEUE "BTEST.NEXT {} ]
 END
